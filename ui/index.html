@@ -1155,6 +1155,96 @@
       background: var(--ink-primary);
     }
 
+    /* --------------------------------------------------- batch run panel --- */
+
+    .run-panel {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      z-index: 61;
+      width: 424px;
+      max-width: calc(100vw - 64px);
+      padding: 15px 18px 14px;
+      border-radius: 14px;
+      background: var(--surface-popover);
+      border: 1px solid var(--border-hover);
+      box-shadow: 0 26px 64px rgba(0, 0, 0, 0.82), var(--highlight-top);
+      opacity: 0;
+      transform: translate(-50%, 14px) scale(0.985);
+      pointer-events: none;
+      transition: opacity 0.28s var(--ease-smooth), transform 0.34s var(--ease-detent);
+    }
+
+    .run-panel.show {
+      opacity: 1;
+      transform: translate(-50%, 0) scale(1);
+    }
+
+    .run-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .run-eyebrow {
+      font-size: 9.5px;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      transition: color 0.2s var(--ease-smooth);
+    }
+
+    .run-panel.done .run-eyebrow { color: var(--ink-primary); }
+
+    .run-count {
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink-secondary);
+    }
+
+    .run-name {
+      margin-top: 9px;
+      font-size: 13.5px;
+      line-height: 1.35;
+      color: var(--ink-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .run-track {
+      margin-top: 12px;
+      height: 3px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.07);
+      overflow: hidden;
+    }
+
+    .run-fill {
+      height: 100%;
+      width: 0;
+      border-radius: 999px;
+      background: var(--ink-primary);
+      transition: width 0.28s var(--ease-smooth);
+    }
+
+    .run-panel.failed .run-fill { background: #d9585d; }
+
+    .run-foot {
+      margin-top: 9px;
+      min-height: 14px;
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
+    @media (max-width: 640px) {
+      .run-panel { left: 16px; right: 16px; width: auto; max-width: none; bottom: 16px; transform: translateY(14px) scale(0.985); }
+      .run-panel.show { transform: translateY(0) scale(1); }
+      .status-toast { right: 16px; bottom: auto; top: 16px; }
+    }
+
     /* ==========================================================================
        8. RESPONSIVE ADAPTATION
        ========================================================================== */
@@ -2404,6 +2494,17 @@
     <span id="toast-text">Ready</span>
   </div>
 
+  <!-- Batch run panel -->
+  <div id="run-panel" class="run-panel" role="status" aria-live="polite" aria-hidden="true">
+    <div class="run-head">
+      <span class="run-eyebrow" id="run-eyebrow">Applying</span>
+      <span class="run-count" id="run-count">0 / 0</span>
+    </div>
+    <div class="run-name" id="run-name">Preparing…</div>
+    <div class="run-track"><div class="run-fill" id="run-fill"></div></div>
+    <div class="run-foot" id="run-foot"></div>
+  </div>
+
   <script>
     (function () {
       'use strict';
@@ -2485,6 +2586,12 @@
         filterPills: Array.from(document.querySelectorAll('.filter-pill')),
         toast: document.getElementById('status-toast'),
         toastText: document.getElementById('toast-text'),
+        runPanel: document.getElementById('run-panel'),
+        runEyebrow: document.getElementById('run-eyebrow'),
+        runCount: document.getElementById('run-count'),
+        runName: document.getElementById('run-name'),
+        runFill: document.getElementById('run-fill'),
+        runFoot: document.getElementById('run-foot'),
         engineDot: document.getElementById('engine-dot'),
         engineText: document.getElementById('engine-text'),
         catalogBadge: document.getElementById('catalog-badge'),
@@ -2853,6 +2960,255 @@
           method: 'POST',
           body: JSON.stringify({ ids: ids })
         });
+      }
+
+      // Streaming batch: the engine answers with newline-delimited JSON, one
+      // step per tweak, so the panel can name each tweak as it is written.
+      async function streamIds(ids, direction, hooks, signal) {
+        if (state.demo) {
+          const total = ids.length;
+          for (let i = 0; i < total; i++) {
+            const t = state.catalog.find(x => x.id === ids[i]) || {};
+            state.statuses[ids[i]] = direction === 'apply' ? 'on' : 'off';
+            if (hooks && hooks.step) {
+              hooks.step({ type: 'step', index: i + 1, total: total, id: ids[i], name: t.name || ids[i], ok: true });
+            }
+          }
+          const summary = { type: 'done', total: total, ok: total, failed: 0, ms: 0, explorerRestarted: false };
+          return summary;
+        }
+
+        const res = await fetch(API + (direction === 'apply' ? '/api/apply' : '/api/revert'), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/x-ndjson' },
+          body: JSON.stringify({ ids: ids }),
+          signal: signal
+        });
+        if (!res.ok) throw new Error(direction + ' → HTTP ' + res.status);
+
+        if (!res.body || !res.body.getReader) {
+          const data = await res.json();
+          const rows = data.results || [];
+          const summary = {
+            total: rows.length,
+            ok: rows.filter(r => r.ok !== false).length,
+            failed: rows.filter(r => r.ok === false).length,
+            ms: 0,
+            explorerRestarted: !!data.explorerRestarted
+          };
+          return summary;
+        }
+
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = '';
+        let summary = null;
+
+        const consume = line => {
+          const text = line.trim();
+          if (!text) return;
+          let evt;
+          try { evt = JSON.parse(text); } catch { return; }
+          if (evt.type === 'done') {
+            summary = evt;
+            if (hooks && hooks.done) hooks.done(evt);
+          } else if (hooks && hooks.step) {
+            hooks.step(evt);
+          }
+        };
+
+        while (true) {
+          const chunk = await reader.read();
+          if (chunk.done) break;
+          buffer += decoder.decode(chunk.value, { stream: true });
+          let nl;
+          while ((nl = buffer.indexOf('\n')) >= 0) {
+            consume(buffer.slice(0, nl));
+            buffer = buffer.slice(nl + 1);
+          }
+        }
+        buffer += decoder.decode();
+        consume(buffer);
+
+        return summary || { total: ids.length, ok: 0, failed: ids.length, ms: 0, explorerRestarted: false };
+      }
+
+      const STALL_MS = 210000;
+
+      async function engineAlive() {
+        try {
+          const ctrl = new AbortController();
+          const timer = setTimeout(() => ctrl.abort(), 10000);
+          const res = await fetch(API + '/api/system', { signal: ctrl.signal, cache: 'no-store' });
+          clearTimeout(timer);
+          return res.ok;
+        } catch {
+          return false;
+        }
+      }
+
+      // One POST with a hard inactivity ceiling: if the engine stops sending
+      // steps for STALL_MS the request is aborted and the caller resumes.
+      async function streamAttempt(ids, direction, onEvent) {
+        const ctrl = new AbortController();
+        let timer = setTimeout(() => ctrl.abort(), STALL_MS);
+        const bump = () => { clearTimeout(timer); timer = setTimeout(() => ctrl.abort(), STALL_MS); };
+        try {
+          return await streamIds(ids, direction, {
+            step(evt) { bump(); onEvent(evt); },
+            done(evt) { bump(); onEvent(evt); }
+          }, ctrl.signal);
+        } finally {
+          clearTimeout(timer);
+        }
+      }
+
+      // If the stream dies or stalls, skip what already finished and send the
+      // rest again. Backups are first-write-wins, so a retried tweak cannot
+      // overwrite its own snapshot.
+      async function streamWithResume(ids, direction, hooks) {
+        const processed = new Set();
+        let order = ids.slice();
+        let attempt = 0;
+        let ok = 0;
+        let failed = 0;
+        let ms = 0;
+        let explorer = false;
+        let lastError = null;
+
+        while (order.length && attempt < 3) {
+          attempt++;
+          let stepsSeen = 0;
+          try {
+            const summary = await streamAttempt(order, direction, evt => {
+              if (evt.type !== 'step') {
+                if (evt.type === 'done' && evt.explorerRestarted) explorer = true;
+                return;
+              }
+              stepsSeen++;
+              processed.add(evt.id);
+              if (evt.ok === false) failed++; else ok++;
+              if (evt.ms) ms += evt.ms;
+              if (hooks.step) hooks.step(evt);
+            });
+            if (summary && summary.explorerRestarted) explorer = true;
+            if (summary && stepsSeen === 0) {
+              // engine answered without per-step events (JSON fallback)
+              ok += summary.ok || 0;
+              failed += summary.failed || 0;
+              ms += summary.ms || 0;
+              order.forEach(id => processed.add(id));
+            }
+            order = order.filter(id => !processed.has(id));
+            if (!order.length) break;
+          } catch (err) {
+            lastError = err;
+            order = order.filter(id => !processed.has(id));
+            if (!order.length) break;
+            if (hooks.retry) hooks.retry(err, attempt, order.length);
+            const alive = await engineAlive();
+            await new Promise(r => setTimeout(r, (alive ? 1500 : 5000) * attempt));
+          }
+        }
+
+        if (order.length) throw lastError || new Error('batch did not finish');
+        const summary = { total: ids.length, ok: ok, failed: failed, ms: ms, explorerRestarted: explorer };
+        if (hooks.done) hooks.done(summary);
+        return summary;
+      }
+
+      let runHideTimer = null;
+      let runTicker = null;
+      let runLastAt = 0;
+      let runNote = '';
+      let runDirection = 'apply';
+
+      function stopRunTicker() {
+        if (runTicker) { clearInterval(runTicker); runTicker = null; }
+      }
+
+      function startRunTicker() {
+        stopRunTicker();
+        runLastAt = Date.now();
+        runTicker = setInterval(() => {
+          if (!dom.runPanel.classList.contains('show')) { stopRunTicker(); return; }
+          const secs = Math.floor((Date.now() - runLastAt) / 1000);
+          if (secs >= 120) {
+            dom.runFoot.textContent = 'stuck · will time out automatically (' + secs + 's)';
+          } else if (secs >= 8) {
+            dom.runFoot.textContent = 'next tweak · ' + secs + 's';
+          }
+        }, 1000);
+      }
+
+      function runOpen(direction, total) {
+        clearTimeout(runHideTimer);
+        stopRunTicker();
+        runDirection = direction;
+        dom.runPanel.classList.remove('done', 'failed');
+        dom.runEyebrow.textContent = direction === 'apply' ? 'Applying' : 'Reverting';
+        dom.runCount.textContent = '0 / ' + total;
+        dom.runName.textContent = 'Preparing…';
+        dom.runFill.style.width = '0%';
+        runNote = total + (total === 1 ? ' tweak queued' : ' tweaks queued');
+        dom.runFoot.textContent = runNote;
+        dom.runPanel.classList.add('show');
+        dom.runPanel.setAttribute('aria-hidden', 'false');
+        startRunTicker();
+      }
+
+      function runStep(evt) {
+        if (!evt || evt.type !== 'step') return;
+        runLastAt = Date.now();
+        dom.runEyebrow.textContent = runDirection === 'apply' ? 'Applying' : 'Reverting';
+        dom.runCount.textContent = evt.index + ' / ' + evt.total;
+        dom.runFill.style.width = Math.round((evt.index / Math.max(1, evt.total)) * 100) + '%';
+        dom.runName.textContent = evt.name || evt.id || '';
+        const t = state.catalog.find(x => x.id === evt.id);
+        const cat = t ? catLabel(t.category) : '';
+        const note = evt.timedOut
+          ? 'timed out · skipped to the next tweak'
+          : (evt.ok === false
+            ? 'skipped'
+            : (runDirection === 'apply' ? 'snapshot saved · written' : 'snapshot restored'));
+        runNote = cat ? cat + ' · ' + note : note;
+        dom.runFoot.textContent = runNote;
+      }
+
+      function runDone(summary, direction) {
+        stopRunTicker();
+        const total = summary.total || 0;
+        const ok = summary.ok != null ? summary.ok : total;
+        const failed = summary.failed || 0;
+        const verb = direction === 'apply' ? 'applied' : 'reverted';
+        const secs = summary.ms ? (summary.ms / 1000).toFixed(summary.ms >= 10000 ? 0 : 1) + 's' : '';
+
+        dom.runEyebrow.textContent = failed ? 'Finished with errors' : (direction === 'apply' ? 'Applied' : 'Reverted');
+        dom.runCount.textContent = ok + ' / ' + total;
+        dom.runName.textContent = failed
+          ? ok + ' ' + verb + ' · ' + failed + ' failed'
+          : ok + (ok === 1 ? ' tweak ' : ' tweaks ') + verb;
+        dom.runFill.style.width = '100%';
+        const foot = [secs, summary.explorerRestarted ? 'Explorer restarted' : ''].filter(Boolean).join(' · ');
+        dom.runFoot.textContent = foot || 'Every change is reversible';
+        dom.runPanel.classList.add('done');
+        dom.runPanel.classList.toggle('failed', failed > 0);
+        runHideTimer = setTimeout(() => {
+          dom.runPanel.classList.remove('show');
+          dom.runPanel.setAttribute('aria-hidden', 'true');
+        }, failed ? 9000 : 5200);
+      }
+
+      function runFailed(err, direction) {
+        stopRunTicker();
+        dom.runEyebrow.textContent = 'Stopped';
+        dom.runName.textContent = (err && err.message) || 'engine error';
+        dom.runFoot.textContent = 'What completed is already applied and reversible.';
+        dom.runPanel.classList.add('done', 'failed');
+        runHideTimer = setTimeout(() => {
+          dom.runPanel.classList.remove('show');
+          dom.runPanel.setAttribute('aria-hidden', 'true');
+        }, 9000);
       }
 
       // ======================================================================
@@ -3520,26 +3876,32 @@
         dom.commitBtn.disabled = true;
         dom.commitBtn.textContent = 'Applying…';
         dom.progressTrack.classList.add('active');
-        dom.progressFill.style.width = '4%';
+        dom.progressFill.style.width = '0%';
 
         const ids = rec.map(t => t.id);
-        const CHUNK = 40;
-        let done = 0;
-        let failures = 0;
+        runOpen('apply', ids.length);
 
+        let seen = 0;
         try {
-          for (let i = 0; i < ids.length; i += CHUNK) {
-            const chunk = ids.slice(i, i + CHUNK);
-            dom.commitBtn.textContent = 'Applying ' + done + '/' + ids.length;
-            const res = await api('/api/apply', { method: 'POST', body: JSON.stringify({ ids: chunk }) });
-            chunk.forEach(id => { state.statuses[id] = 'on'; });
-            done += chunk.length;
-            failures += (res.results || []).filter(r => r.ok === false).length;
-            dom.progressFill.style.width = Math.round((done / ids.length) * 100) + '%';
-          }
-          showToast(failures ? 'Applied ' + (done - failures) + ', ' + failures + ' failed' : 'Applied ' + done + ' tweaks');
+          await streamWithResume(ids, 'apply', {
+            step(evt) {
+              if (!evt || evt.type !== 'step') return;
+              seen++;
+              if (evt.ok !== false) state.statuses[evt.id] = 'on';
+              dom.commitBtn.textContent = 'Applying ' + seen + '/' + ids.length;
+              dom.progressFill.style.width = Math.round((seen / Math.max(1, ids.length)) * 100) + '%';
+              runStep(Object.assign({}, evt, { index: seen, total: ids.length }));
+            },
+            retry(err, attempt, left) {
+              dom.runEyebrow.textContent = 'Resuming';
+              dom.runName.textContent = 'Stream interrupted — continuing';
+              runNote = left + ' left · attempt ' + (attempt + 1);
+              dom.runFoot.textContent = runNote;
+            },
+            done(evt) { runDone(evt, 'apply'); }
+          });
         } catch (err) {
-          showToast('Batch stopped at ' + done + ' · ' + (err.message || 'engine error'));
+          runFailed(err, 'apply');
         } finally {
           state.committing = false;
           dom.commitBtn.disabled = false;
@@ -3568,12 +3930,27 @@
         });
         if (!ok) return;
 
+        const ids = applied.map(t => t.id);
+        runOpen('revert', ids.length);
+        let seen = 0;
         try {
-          const res = await api('/api/revert', { method: 'POST', body: JSON.stringify({ ids: applied.map(t => t.id) }) });
-          applied.forEach(t => { state.statuses[t.id] = 'off'; });
-          showToast('Reverted ' + applied.length + ' tweaks');
+          await streamWithResume(ids, 'revert', {
+            step(evt) {
+              if (!evt || evt.type !== 'step') return;
+              seen++;
+              if (evt.ok !== false) state.statuses[evt.id] = 'off';
+              runStep(Object.assign({}, evt, { index: seen, total: ids.length }));
+            },
+            retry(err, attempt, left) {
+              dom.runEyebrow.textContent = 'Resuming';
+              dom.runName.textContent = 'Stream interrupted — continuing';
+              runNote = left + ' left · attempt ' + (attempt + 1);
+              dom.runFoot.textContent = runNote;
+            },
+            done(evt) { runDone(evt, 'revert'); }
+          });
         } catch (err) {
-          showToast('Revert failed · ' + (err.message || 'engine error'));
+          runFailed(err, 'revert');
         }
         refreshView();
       }

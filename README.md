@@ -1,9 +1,9 @@
-# Larptweaks
+﻿# Larptweaks
 
 A local Windows tweaking utility. PowerShell engine, single-file web UI, no accounts, no telemetry — portable or installed.
 
 - Site — https://larptweaks.github.io
-- Download — [larptweaks 1.0.0](https://github.com/xayuki/larptweaks/releases/latest)
+- Download — [latest release](https://github.com/xayuki/larptweaks/releases/latest)
 
 ```
 Larptweaks.cmd            launch the UI (auto-elevates)
@@ -85,3 +85,4 @@ Entries are collapsed when every registry target they touch is already covered b
 Tweak definitions were compiled from registry behaviour documented by the Windows tweaking community, with additional settings extracted from the local installations of Winhance (GPL-3.0), ToX Free Utility, Paragon Tweaking Utility, Avallon Tweaking Utility, MizTweakz, Hone, the Risxn tweak packs and the Project Atom PostInstall pack. Only factual configuration data (registry paths, values, service names, commands) was taken. No third-party code, assets or branding is included.
 
 Larptweaks itself is original code. UI design and logo by Ash.
+

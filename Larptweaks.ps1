@@ -38,6 +38,7 @@ if (-not (Test-Path $script:UiPath)) {
 $script:StatusCache = $null
 $script:StatusAt = [datetime]::MinValue
 $script:QuitRequested = $false
+$script:ActionTimedOut = $false
 $script:StatsCache = $null
 $script:StatsAt = [datetime]::MinValue
 $script:SysCache = $null
@@ -235,6 +236,12 @@ function Remove-RegValue {
 
 function Backup-RegValue {
     param([string]$TweakId, [string]$Hive, [string]$Path, [string]$Name)
+    # never overwrite the first snapshot: a repeated or resumed apply must not
+    # capture the already-applied value as the "original"
+    if (Get-BackupRecord -TweakId $TweakId -Hive $Hive -Path $Path -Name $Name) {
+        Write-Log "snapshot kept for $TweakId :: $Name"
+        return
+    }
     $stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
     $file  = Join-Path $script:BackupDir ("{0}_{1}.json" -f ($TweakId -replace '[^\w\-]', '_'), $stamp)
     $existing = Get-RegValue -Hive $Hive -Path $Path -Name $Name
@@ -260,6 +267,80 @@ function Get-BackupRecord {
 
 # ------------------------------------------------------------- action exec ---
 
+# Runs a process with a hard wall-clock limit, so a command that waits on
+# input, a locked service or a stuck installer can never hold a batch forever.
+# Output is captured; the whole tree is killed on timeout.
+function Invoke-Native {
+    param(
+        [string]$File,
+        [string[]]$Arguments = @(),
+        [int]$TimeoutSec = 60,
+        [string]$Label = 'command',
+        [hashtable]$Env = @{}
+    )
+    $psi = New-Object System.Diagnostics.ProcessStartInfo
+    $psi.FileName = $File
+    $psi.Arguments = ($Arguments | ForEach-Object {
+        $a = [string]$_
+        if ($a -match '[\s"]') { '"' + ($a -replace '"', '\"') + '"' } else { $a }
+    }) -join ' '
+    $psi.UseShellExecute = $false
+    $psi.CreateNoWindow = $true
+    $psi.RedirectStandardOutput = $true
+    $psi.RedirectStandardError = $true
+    foreach ($key in $Env.Keys) { $psi.EnvironmentVariables[$key] = [string]$Env[$key] }
+
+    $startedAt = Get-Date
+    $proc = [Diagnostics.Process]::Start($psi)
+    $outTask = $proc.StandardOutput.ReadToEndAsync()
+    $errTask = $proc.StandardError.ReadToEndAsync()
+    $exited = $proc.WaitForExit($TimeoutSec * 1000)
+
+    if (-not $exited) {
+        try { & (Join-Path $env:SystemRoot 'System32\taskkill.exe') /T /F /PID $proc.Id 2>&1 | Out-Null } catch { }
+        try { if (-not $proc.HasExited) { $proc.Kill() } } catch { }
+        Write-Log ("$Label timed out after ${TimeoutSec}s - process tree killed") 'warn'
+        $script:ActionTimedOut = $true
+        return [pscustomobject]@{ timedOut = $true; exit = -1; output = ''; ms = [int]((Get-Date) - $startedAt).TotalMilliseconds }
+    }
+
+    # a detached grandchild can keep the inherited stdout pipe open; never block on it
+    $drained = $true
+    try { $drained = $outTask.Wait(2000) -and $errTask.Wait(2000) } catch { $drained = $false }
+    $text = ''
+    if ($drained) {
+        try { $text = (($outTask.Result + "`n" + $errTask.Result)).Trim() } catch { }
+    } else {
+        Write-Log ("$Label left a background process holding the output pipe") 'warn'
+        try { & (Join-Path $env:SystemRoot 'System32\taskkill.exe') /T /F /PID $proc.Id 2>&1 | Out-Null } catch { }
+    }
+
+    [pscustomobject]@{
+        timedOut = $false
+        exit = $proc.ExitCode
+        output = $text
+        ms = [int]((Get-Date) - $startedAt).TotalMilliseconds
+    }
+}
+
+# Runs a fragment in a child PowerShell under Invoke-Native.
+function Invoke-Isolated {
+    param(
+        [string]$Script,
+        [int]$TimeoutSec = 180,
+        [string]$Label = 'action',
+        [hashtable]$Env = @{}
+    )
+    # capture every stream inside the child as plain text; redirected PowerShell
+    # otherwise emits CLIXML error/progress blobs into the log
+    $wrapped = '$ProgressPreference = ''SilentlyContinue''' + "`n" +
+        '& {' + "`n" + $Script + "`n" + '} *>&1 | ForEach-Object { if ($_ -is [System.Management.Automation.ErrorRecord]) { "ERROR: " + $_.Exception.Message } else { "$_" } }'
+    $encoded = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($wrapped))
+    return Invoke-Native -File (Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe') `
+        -Arguments @('-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-EncodedCommand', $encoded) `
+        -TimeoutSec $TimeoutSec -Label $Label -Env $Env
+}
+
 function Invoke-Action {
     param($Action, [string]$Direction = 'apply')
 
@@ -280,66 +361,82 @@ function Invoke-Action {
         }
         'cmd' {
             Write-Log "cmd: $($Action.command)"
-            $out = cmd.exe /c $Action.command 2>&1
-            if ($out) { Write-Log ($out | Out-String).Trim() 'cmd' }
+            $r = Invoke-Isolated -Script 'cmd.exe /d /s /c $env:LARPTWEAKS_CMD' -TimeoutSec 120 `
+                -Label "cmd: $($Action.command)" -Env @{ LARPTWEAKS_CMD = [string]$Action.command }
+            if ($r.output) { Write-Log $r.output 'cmd' }
         }
         'ps' {
             Write-Log "ps: $($Action.script)"
-            $out = & powershell.exe -NoProfile -ExecutionPolicy Bypass -Command $Action.script 2>&1
-            if ($out) { Write-Log ($out | Out-String).Trim() 'ps' }
+            $r = Invoke-Isolated -Script ([string]$Action.script) -TimeoutSec 150 -Label "ps: $($Action.script)"
+            if ($r.output) { Write-Log $r.output 'ps' }
         }
         'service' {
             $startup = if ($Action.startup) { $Action.startup } else { 'Disabled' }
-            try {
-                Set-Service -Name $Action.name -StartupType $startup -ErrorAction Stop
-                if ($Action.stop -ne $false -and $startup -eq 'Disabled') {
-                    Stop-Service -Name $Action.name -Force -ErrorAction SilentlyContinue
-                }
-                Write-Log "service $($Action.name) -> $startup" 'ok'
-            } catch {
-                Write-Log "service $($Action.name) failed: $($_.Exception.Message)" 'warn'
+            $map = @{ 'automatic' = 'auto'; 'automaticdelayedstart' = 'delayed-auto'; 'manual' = 'demand'; 'disabled' = 'disabled' }
+            $mode = $map["$startup".ToLower()]
+            if (-not $mode) { $mode = 'disabled' }
+            $sc = Join-Path $env:SystemRoot 'System32\sc.exe'
+            $r = Invoke-Native -File $sc -Arguments @('config', [string]$Action.name, 'start=', $mode) `
+                -TimeoutSec 30 -Label "service $($Action.name)"
+            if ($r.output) { Write-Log $r.output $(if ($r.exit -eq 0) { 'ok' } else { 'warn' }) }
+            if ($r.exit -eq 0 -and $Action.stop -ne $false -and $startup -eq 'Disabled') {
+                $s = Invoke-Native -File $sc -Arguments @('stop', [string]$Action.name) `
+                    -TimeoutSec 45 -Label "service stop $($Action.name)"
+                if ($s.output) { Write-Log $s.output 'ok' }
             }
         }
         'appx' {
-            $pattern = $Action.package
-            $pkgs = Get-AppxPackage -AllUsers -Name $pattern -ErrorAction SilentlyContinue
-            foreach ($p in $pkgs) {
-                if ($Direction -eq 'apply') {
-                    Remove-AppxPackage -Package $p.PackageFullName -AllUsers -ErrorAction SilentlyContinue
-                    Write-Log "appx removed $($p.Name)" 'ok'
+            if ($Direction -eq 'apply') {
+                $child = @'
+$p = $env:LARPTWEAKS_PKG
+$pkgs = Get-AppxPackage -AllUsers -Name $p -ErrorAction SilentlyContinue
+foreach ($x in $pkgs) {
+    Remove-AppxPackage -Package $x.PackageFullName -AllUsers -ErrorAction SilentlyContinue
+    Write-Output ('appx removed ' + $x.Name)
+}
+if ($env:LARPTWEAKS_PROV -ne '0') {
+    Get-AppxProvisionedPackage -Online -ErrorAction SilentlyContinue |
+        Where-Object { $_.DisplayName -like $p } |
+        ForEach-Object {
+            Remove-AppxProvisionedPackage -Online -PackageName $_.PackageName -ErrorAction SilentlyContinue | Out-Null
+            Write-Output ('appx deprovisioned ' + $_.DisplayName)
+        }
+}
+'@
+                $r = Invoke-Isolated -Script $child -TimeoutSec 180 -Label "appx $($Action.package)" -Env @{
+                    LARPTWEAKS_PKG = [string]$Action.package
+                    LARPTWEAKS_PROV = if ($Action.provisioned -ne $false) { '1' } else { '0' }
                 }
-            }
-            if ($Direction -eq 'apply' -and $Action.provisioned -ne $false) {
-                Get-AppxProvisionedPackage -Online -ErrorAction SilentlyContinue |
-                    Where-Object { $_.DisplayName -like $pattern } |
-                    ForEach-Object {
-                        Remove-AppxProvisionedPackage -Online -PackageName $_.PackageName -ErrorAction SilentlyContinue | Out-Null
-                        Write-Log "appx deprovisioned $($_.DisplayName)" 'ok'
-                    }
+                if ($r.output) { Write-Log $r.output 'ok' }
             }
         }
         'task' {
-            if ($Direction -eq 'apply') {
-                $out = schtasks.exe /Change /TN $Action.name /Disable 2>&1
-                Write-Log "task disable $($Action.name): $out" 'ok'
-            } else {
-                $out = schtasks.exe /Change /TN $Action.name /Enable 2>&1
-                Write-Log "task enable $($Action.name): $out" 'ok'
-            }
+            $verb = if ($Direction -eq 'apply') { '/Disable' } else { '/Enable' }
+            $line = 'schtasks.exe /Change /TN "' + $Action.name + '" ' + $verb
+            $r = Invoke-Isolated -Script 'cmd.exe /d /s /c $env:LARPTWEAKS_CMD' -TimeoutSec 45 `
+                -Label "task $($Action.name)" -Env @{ LARPTWEAKS_CMD = $line }
+            if ($r.output) { Write-Log $r.output 'task' }
         }
         'delete' {
-            foreach ($p in $Action.paths) {
-                if (Test-Path $p) {
-                    Remove-Item -Path $p -Recurse -Force -ErrorAction SilentlyContinue
-                    Write-Log "deleted $p" 'ok'
-                }
+            $child = @'
+foreach ($p in ($env:LARPTWEAKS_PATHS -split "`n")) {
+    if ($p -and (Test-Path -LiteralPath $p)) {
+        Remove-Item -LiteralPath $p -Recurse -Force -ErrorAction SilentlyContinue
+        Write-Output ('deleted ' + $p)
+    }
+}
+'@
+            $r = Invoke-Isolated -Script $child -TimeoutSec 120 -Label 'delete' -Env @{
+                LARPTWEAKS_PATHS = (@($Action.paths) -join "`n")
             }
+            if ($r.output) { Write-Log $r.output 'ok' }
         }
         'shell' {
             # raw shell line, used for bcdedit / powercfg / netsh style one-liners
             Write-Log "shell: $($Action.command)"
-            $out = cmd.exe /c $Action.command 2>&1
-            if ($out) { Write-Log ($out | Out-String).Trim() 'shell' }
+            $r = Invoke-Isolated -Script 'cmd.exe /d /s /c $env:LARPTWEAKS_CMD' -TimeoutSec 90 `
+                -Label "shell: $($Action.command)" -Env @{ LARPTWEAKS_CMD = [string]$Action.command }
+            if ($r.output) { Write-Log $r.output 'shell' }
         }
         'wallpaper' {
             # copy a larptweaks wallpaper in, snapshot the previous desktop, set fill style
@@ -392,20 +489,26 @@ public static extern int SystemParametersInfo(int uAction, int uParam, string lp
                 }
                 if (-not $target -or -not (Test-Path $target)) { Write-Log 'wallpaper source missing' 'error'; return }
 
-                $desk = Get-ItemProperty 'HKCU:\Control Panel\Desktop' -ErrorAction SilentlyContinue
+                $desk = $null
                 $saved = ''
-                $transcoded = Join-Path $env:APPDATA 'Microsoft\Windows\Themes\TranscodedWallpaper'
-                if (Test-Path $transcoded) {
-                    $saved = Join-Path $script:BackupDir ('wallpaper_prev_{0}.jpg' -f ($Action._tweak -replace '[^\w\-]', '_'))
-                    Copy-Item $transcoded $saved -Force
+                if (-not (Test-Path $recordFile)) {
+                    # first apply only: never replace the original snapshot on a repeat
+                    $desk = Get-ItemProperty 'HKCU:\Control Panel\Desktop' -ErrorAction SilentlyContinue
+                    $transcoded = Join-Path $env:APPDATA 'Microsoft\Windows\Themes\TranscodedWallpaper'
+                    if (Test-Path $transcoded) {
+                        $saved = Join-Path $script:BackupDir ('wallpaper_prev_{0}.jpg' -f ($Action._tweak -replace '[^\w\-]', '_'))
+                        Copy-Item $transcoded $saved -Force
+                    }
                 }
                 $name = [IO.Path]::GetFileName($target)
                 $landing = Join-Path $wallDir $name
                 Copy-Item $target $landing -Force
-                [pscustomobject]@{
-                    previous = "$($desk.Wallpaper)"; style = "$($desk.WallpaperStyle)"; tile = "$($desk.TileWallpaper)"
-                    saved = $saved; applied = $landing; screen = "${sw}x${sh}"; at = (Get-Date).ToString('o')
-                } | ConvertTo-Json | Set-Content -Path $recordFile -Encoding UTF8
+                if ($desk) {
+                    [pscustomobject]@{
+                        previous = "$($desk.Wallpaper)"; style = "$($desk.WallpaperStyle)"; tile = "$($desk.TileWallpaper)"
+                        saved = $saved; applied = $landing; screen = "${sw}x${sh}"; at = (Get-Date).ToString('o')
+                    } | ConvertTo-Json | Set-Content -Path $recordFile -Encoding UTF8
+                }
 
                 Set-ItemProperty 'HKCU:\Control Panel\Desktop' -Name Wallpaper -Value $landing
                 Set-ItemProperty 'HKCU:\Control Panel\Desktop' -Name WallpaperStyle -Value '10'
@@ -441,6 +544,13 @@ public static extern int SystemParametersInfo(int uAction, int uParam, string lp
             # import and activate a .pow scheme; revert restores the previous one
             $recordFile = Join-Path $script:BackupDir ('powerplan_{0}.json' -f ($Action._tweak -replace '[^\w\-]', '_'))
             if ($Direction -eq 'apply') {
+                if (Test-Path $recordFile) {
+                    # repeat apply: keep the original scheme, just make ours active again
+                    $rec = Get-Content -Path $recordFile -Raw -Encoding UTF8 | ConvertFrom-Json
+                    if ($rec.imported) { powercfg.exe /setactive $rec.imported | Out-Null }
+                    Write-Log "powerplan already imported $($rec.imported)" 'ok'
+                    return
+                }
                 $full = Join-Path $script:Root ($Action.file -replace '/', '\')
                 if (-not (Test-Path $full)) { Write-Log "powerplan file missing: $full" 'error'; return }
                 $active = (powercfg.exe /getactivescheme) -join ' '
@@ -806,6 +916,91 @@ function Send-File {
     $Context.Response.OutputStream.Close()
 }
 
+function Start-Stream {
+    param($Context)
+    $Context.Response.StatusCode = 200
+    $Context.Response.ContentType = 'application/x-ndjson'
+    $Context.Response.Headers['Cache-Control'] = 'no-store'
+    $Context.Response.SendChunked = $true
+    return $Context.Response.OutputStream
+}
+
+function Send-Chunk {
+    param($Stream, $Object)
+    $json = ($Object | ConvertTo-Json -Compress -Depth 6) + "`n"
+    $bytes = [Text.Encoding]::UTF8.GetBytes($json)
+    $Stream.Write($bytes, 0, $bytes.Length)
+    $Stream.Flush()
+}
+
+function Invoke-Batch {
+    param($Context, $Body, [string]$Direction)
+    $catalog = Get-Catalog
+    $ids = @($Body.ids)
+    $wantsStream = "$($Context.Request.Headers['Accept'])" -match 'ndjson'
+    $needExplorer = $false
+    $okCount = 0
+    $failCount = 0
+    $index = 0
+    $started = Get-Date
+    $results = New-Object System.Collections.ArrayList
+
+    $stream = $null
+    if ($wantsStream) {
+        $stream = Start-Stream $Context
+        Send-Chunk $stream ([ordered]@{ type = 'start'; direction = $Direction; total = $ids.Count })
+    }
+
+    foreach ($id in $ids) {
+        $index++
+        $t = $catalog | Where-Object { $_.id -eq $id } | Select-Object -First 1
+        $name = if ($t) { $t.name } else { $id }
+        $ok = $false
+        $tweakStarted = Get-Date
+        $script:ActionTimedOut = $false
+        if ($t) {
+            try {
+                Apply-Tweak -Tweak $t -Direction $Direction
+                $ok = $true
+            } catch {
+                $ok = $false
+                Write-Log ("batch " + $Direction + " failed: " + $id + " :: " + $_.Exception.Message) 'error'
+            }
+            if ($t.requiresExplorer -eq $true) { $needExplorer = $true }
+        }
+        $timedOut = [bool]$script:ActionTimedOut
+        if ($timedOut) { $ok = $false }
+        $stepMs = [int]((Get-Date) - $tweakStarted).TotalMilliseconds
+        if ($ok) { $okCount++ } else { $failCount++ }
+        [void]$results.Add([pscustomobject]@{ id = $id; ok = $ok; timedOut = $timedOut })
+        if ($stream) {
+            Send-Chunk $stream ([ordered]@{
+                type = 'step'; index = $index; total = $ids.Count
+                id = $id; name = $name; ok = $ok; timedOut = $timedOut; ms = $stepMs
+            })
+        }
+    }
+
+    if ($needExplorer) {
+        Write-Log 'restarting Explorer to apply shell changes' 'ok'
+        Stop-Process -Name explorer -Force -ErrorAction SilentlyContinue
+        Start-Sleep -Milliseconds 900
+    }
+
+    $script:StatusCache = $null
+    $elapsed = [int]((Get-Date) - $started).TotalMilliseconds
+
+    if ($stream) {
+        Send-Chunk $stream ([ordered]@{
+            type = 'done'; direction = $Direction; total = $ids.Count
+            ok = $okCount; failed = $failCount; explorerRestarted = $needExplorer; ms = $elapsed
+        })
+        $stream.Close()
+    } else {
+        Send-Json $Context ([pscustomobject]@{ results = $results; explorerRestarted = $needExplorer })
+    }
+}
+
 function Test-EngineRunning {
     param([int]$P)
     try {
@@ -902,49 +1097,13 @@ function Start-Engine {
                 }
                 '^/api/apply$' {
                     $body = (New-Object IO.StreamReader($req.InputStream, $req.ContentEncoding)).ReadToEnd() | ConvertFrom-Json
-                    $catalog = Get-Catalog
-                    $results = @()
-                    $needExplorer = $false
-                    foreach ($id in $body.ids) {
-                        $t = $catalog | Where-Object { $_.id -eq $id } | Select-Object -First 1
-                        if ($t) {
-                            Apply-Tweak -Tweak $t -Direction 'apply'
-                            if ($t.requiresExplorer -eq $true) { $needExplorer = $true }
-                            $results += [pscustomobject]@{ id = $id; ok = $true }
-                        } else {
-                            $results += [pscustomobject]@{ id = $id; ok = $false; error = 'not found' }
-                        }
-                    }
-                    if ($needExplorer) {
-                        Write-Log 'restarting Explorer to apply shell changes' 'ok'
-                        Stop-Process -Name explorer -Force -ErrorAction SilentlyContinue
-                        Start-Sleep -Milliseconds 900
-                    }
-                    $script:StatusCache = $null
-                    Send-Json $ctx ([pscustomobject]@{ results = $results; explorerRestarted = $needExplorer }); continue
+                    Invoke-Batch $ctx $body 'apply'
+                    continue
                 }
                 '^/api/revert$' {
                     $body = (New-Object IO.StreamReader($req.InputStream, $req.ContentEncoding)).ReadToEnd() | ConvertFrom-Json
-                    $catalog = Get-Catalog
-                    $results = @()
-                    $needExplorer = $false
-                    foreach ($id in $body.ids) {
-                        $t = $catalog | Where-Object { $_.id -eq $id } | Select-Object -First 1
-                        if ($t) {
-                            Apply-Tweak -Tweak $t -Direction 'revert'
-                            if ($t.requiresExplorer -eq $true) { $needExplorer = $true }
-                            $results += [pscustomobject]@{ id = $id; ok = $true }
-                        } else {
-                            $results += [pscustomobject]@{ id = $id; ok = $false; error = 'not found' }
-                        }
-                    }
-                    if ($needExplorer) {
-                        Write-Log 'restarting Explorer to apply shell changes' 'ok'
-                        Stop-Process -Name explorer -Force -ErrorAction SilentlyContinue
-                        Start-Sleep -Milliseconds 900
-                    }
-                    $script:StatusCache = $null
-                    Send-Json $ctx ([pscustomobject]@{ results = $results; explorerRestarted = $needExplorer }); continue
+                    Invoke-Batch $ctx $body 'revert'
+                    continue
                 }
                 '^/api/restorepoint$' {
                     $ok = New-RestorePoint
@@ -1023,6 +1182,7 @@ if ($Apply -or $Revert) {
 try { Write-Log "launch attempt :: admin=$(Get-IsAdmin) :: port=$Port :: pid=$PID" 'info' } catch { }
 
 Start-Engine
+
 
 
 

@@ -296,7 +296,7 @@ namespace Larptweaks.Setup
     {
         public const string UninstallKey = @"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\larptweaks";
         public const string Product = "larptweaks";
-        public const string Version = "1.0.1";
+        public const string Version = "1.0.2";
 
         public static string DefaultDir()
         {
@@ -1278,6 +1278,7 @@ namespace Larptweaks.Setup
     }
 #endif
 }
+
 
 
 
