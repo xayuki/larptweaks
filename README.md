@@ -2,6 +2,9 @@
 
 A local Windows tweaking utility. PowerShell engine, single-file web UI, no accounts, no telemetry — portable or installed.
 
+- Site — https://larptweaks.github.io
+- Download — [larptweaks 1.0.0](https://github.com/xayuki/larptweaks/releases/latest)
+
 ```
 Larptweaks.cmd            launch the UI (auto-elevates)
 Larptweaks.cmd -List      list every tweak id by category
