@@ -1,0 +1,178 @@
+﻿# Larptweaks catalog - appearance + hardware + security + updates
+
+# --------------------------------------------------------------- appearance
+
+T|ui-show-file-extensions|appearance|Show file extensions|Stops Explorer hiding known file types.|low|1|E
+A|reg|HKCU|SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Advanced|HideFileExt|0|dword|1|d
+
+T|ui-show-hidden-files|appearance|Show hidden files|Reveals hidden and system files in Explorer.|low|1|E
+A|reg|HKCU|SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Advanced|Hidden|1|dword|2|d
+A|reg|HKCU|SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Advanced|ShowSuperHidden|1|dword|0|d
+
+T|ui-instant-menus|appearance|Instant menus|Removes the 400 ms menu fade delay.|low|1|
+A|reg|HKCU|Control Panel\Desktop|MenuShowDelay|0|string|400|d
+
+T|ui-disable-animations|appearance|Disable window animations|Removes minimise and maximise animation overhead.|low|1|
+A|reg|HKCU|Control Panel\Desktop\WindowMetrics|MinAnimate|0|string|1|d
+A|reg|HKCU|Control Panel\Desktop|UserPreferencesMask|9012038010000000|binary|9e3e078012000000|d
+
+T|ui-best-performance|appearance|Visual effects for performance|Sets Windows to prioritise performance over effects.|low|1|
+A|reg|HKCU|SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\VisualEffects|VisualFXSetting|2|dword|0|d
+
+T|ui-disable-transparency|appearance|Disable transparency|Turns off the acrylic blur on the shell.|low|1|
+A|reg|HKCU|SOFTWARE\Microsoft\Windows\CurrentVersion\Themes\Personalize|EnableTransparency|0|dword|1|d
+
+T|ui-dark-mode|appearance|Enable dark mode|Sets apps and system to the dark theme.|low|1|
+A|reg|HKCU|SOFTWARE\Microsoft\Windows\CurrentVersion\Themes\Personalize|AppsUseLightTheme|0|dword|1|d
+A|reg|HKCU|SOFTWARE\Microsoft\Windows\CurrentVersion\Themes\Personalize|SystemUsesLightTheme|0|dword|1|d
+
+T|ui-taskbar-left|appearance|Left align taskbar|Moves the Windows 11 taskbar to the left edge.|low|1|E
+A|reg|HKCU|SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Advanced|TaskbarAl|0|dword|1|d
+
+T|ui-search-icon-only|appearance|Search icon only|Shrinks the taskbar search box to an icon.|low|1|E
+A|reg|HKCU|SOFTWARE\Microsoft\Windows\CurrentVersion\Search|SearchboxTaskbarMode|1|dword|2|d
+
+T|ui-hide-task-view|appearance|Hide Task View button|Removes the Task View button from the taskbar.|low|1|E
+A|reg|HKCU|SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Advanced|ShowTaskViewButton|0|dword|1|d
+
+T|ui-seconds-in-clock|appearance|Show seconds in clock|Adds seconds to the system tray clock.|low|0|E
+A|reg|HKCU|SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Advanced|ShowSecondsInSystemClock|1|dword|0|d
+
+T|ui-disable-lock-screen|appearance|Disable lock screen|Boots straight to the sign-in prompt.|medium|1|
+A|reg|HKLM|SOFTWARE\Policies\Microsoft\Windows\Personalization|NoLockScreen|1|dword|0|d
+
+T|ui-classic-context-menu|appearance|Classic context menu|Restores the Windows 10 right-click menu.|low|1|E
+A|reg|HKCU|SOFTWARE\Classes\CLSID\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\InprocServer32|(default)||string||d
+
+T|ui-launch-to-this-pc|appearance|Open Explorer to This PC|Starts File Explorer at This PC instead of Quick Access.|low|1|E
+A|reg|HKCU|SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Advanced|LaunchTo|1|dword|2|d
+
+T|ui-full-path-titlebar|appearance|Show full path in title bar|Displays the complete folder path in Explorer windows.|low|0|E
+A|reg|HKCU|SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\CabinetState|FullPath|1|dword|0|d
+
+T|ui-disable-aero-shake|appearance|Disable Aero Shake|Stops shaking a window minimising the rest.|low|1|
+A|reg|HKCU|SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Advanced|DisallowShaking|1|dword|0|d
+
+T|ui-enable-end-task|appearance|Enable End Task in taskbar|Adds End Task to the taskbar right-click menu.|low|0|E
+A|reg|HKCU|SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Advanced\TaskbarDeveloperSettings|TaskbarEndTask|1|dword|0|d
+
+T|ui-hide-recent-quickaccess|appearance|Hide recent files|Removes recent files from Quick Access.|low|1|E
+A|reg|HKCU|SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer|ShowRecent|0|dword|1|d
+A|reg|HKCU|SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer|ShowFrequent|0|dword|1|d
+
+T|ui-disable-startup-apps-window|appearance|Disable startup apps panel|Removes the Startup tab from Task Manager.|low|0|
+A|reg|HKCU|SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Advanced|Start_ShowStartup|0|dword|1|d
+
+# ----------------------------------------------------------------- hardware
+
+T|hw-nvidia-telemetry|hardware|Disable NVIDIA telemetry|Stops the NVIDIA telemetry container and service.|low|1|
+A|ps|foreach($s in @('NvTelemetryContainer','NvContainerLocalSystem')){ Set-Service -Name $s -StartupType Disabled -ErrorAction SilentlyContinue; Stop-Service -Name $s -Force -ErrorAction SilentlyContinue }
+
+T|hw-nvidia-display-power|hardware|Disable NVIDIA display power saving|Stops the driver dimming display power on idle.|low|1|
+A|reg|HKLM|SYSTEM\CurrentControlSet\Services\nvlddmkm\Global\NVTweak|DisplayPowerSaving|0|dword|1|d
+
+T|hw-nvidia-hdaudio-d3cold|hardware|Disable NVIDIA HDMI audio D3Cold|Keeps HDMI audio alive instead of cold parking.|low|0|
+A|reg|HKLM|SYSTEM\CurrentControlSet\Services\nvlddmkm|EnableHDAudioD3Cold|0|dword|1|d
+
+T|hw-nvidia-telemetry-startup|hardware|Disable NVIDIA send-telemetry flag|Clears the driver telemetry startup flag.|low|1|
+A|reg|HKLM|SYSTEM\CurrentControlSet\Services\nvlddmkm\Global\Startup|SendTelemetryData|0|dword|1|d
+
+T|hw-amd-chill|hardware|Disable AMD Chill|Removes the frame pacing cap from the driver.|low|1|
+A|reg|HKLM|SYSTEM\CurrentControlSet\Services\amdwddmg|ChillEnabled|0|dword|1|d
+
+T|hw-amd-crash-defender|hardware|Disable AMD Crash Defender|Stops the crash protection driver service.|low|1|
+A|reg|HKLM|SYSTEM\CurrentControlSet\Services\AMD Crash Defender Service|Start|3|dword|2|d
+
+T|hw-amd-external-events|hardware|Disable AMD External Events|Stops the AMD external events utility.|medium|0|
+A|reg|HKLM|SYSTEM\CurrentControlSet\Services\AMD External Events Utility|Start|4|dword|2|d
+
+T|hw-disable-core-parking|hardware|Disable CPU core parking|Keeps every core awake instead of parking idle ones.|medium|0|
+A|ps|powercfg /setacvalueindex scheme_current sub_processor CPMINCORES 100; powercfg /setdcvalueindex scheme_current sub_processor CPMINCORES 100; powercfg /setactive scheme_current
+
+T|hw-disable-usb-suspend|hardware|Disable USB selective suspend|Stops Windows powering down idle USB devices.|low|1|
+A|ps|powercfg /setacvalueindex scheme_current 2a737441-1930-4402-8d77-b2bebba308a3 48e6b7a6-50f5-4782-a5d4-53bb8f07e226 0; powercfg /setactive scheme_current
+
+T|hw-disable-pcie-aspm|hardware|Disable PCIe link power management|Keeps PCIe links at full power for lower device latency.|medium|0|
+A|ps|powercfg /setacvalueindex scheme_current 501a4d13-42af-4429-9fd1-a8218c268e20 ee12f906-d277-404b-b6da-e5fa1a576df5 0; powercfg /setactive scheme_current
+
+T|hw-enable-msi-mode|hardware|Enable MSI mode for GPU|Switches the GPU to message-signalled interrupts.|medium|0|R
+A|ps|$gpu = Get-CimInstance Win32_VideoController | Where-Object { $_.Name -match 'NVIDIA|AMD|Radeon' } | Select-Object -First 1; if($gpu){ $key = "HKLM:\SYSTEM\CurrentControlSet\Enum\$($gpu.PNPDeviceID)\Device Parameters\Interrupt Management\MessageSignaledInterruptProperties"; if(-not(Test-Path $key)){ New-Item $key -Force | Out-Null }; Set-ItemProperty $key -Name MSISupported -Value 1 -Type DWord -Force }
+
+T|hw-disable-power-throttling|hardware|Disable CPU power throttling|Stops the scheduler throttling background cores.|low|1|
+A|reg|HKLM|SYSTEM\CurrentControlSet\Control\Power\PowerThrottling|PowerThrottlingOff|1|dword|0|d
+
+# ----------------------------------------------------------------- security
+
+T|sec-disable-autorun|security|Disable autorun|Stops removable media launching programs automatically.|low|1|
+A|reg|HKLM|SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer|NoDriveTypeAutoRun|255|dword|145|d
+A|reg|HKCU|SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer|NoDriveTypeAutoRun|255|dword|145|d
+
+T|sec-uac-maximum|security|Set UAC to maximum|Always prompts on the secure desktop for elevation.|medium|1|R
+A|reg|HKLM|SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System|ConsentPromptBehaviorAdmin|2|dword|5|d
+A|reg|HKLM|SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System|PromptOnSecureDesktop|1|dword|0|d
+A|reg|HKLM|SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System|EnableLUA|1|dword|1|d
+A|reg|HKLM|SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System|FilterAdministratorToken|1|dword|0|d
+
+T|sec-defender-pua|security|Enable Defender PUA protection|Blocks potentially unwanted applications.|low|1|
+A|ps|Add-MpPreference -PUAProtection Enabled -ErrorAction SilentlyContinue
+A|reg|HKLM|SOFTWARE\Policies\Microsoft\Windows Defender\Features|PUAProtection|1|dword|0|d
+
+T|sec-defender-cloud|security|Enable Defender cloud protection|Turns on cloud-delivered protection at high level.|low|1|
+A|ps|Set-MpPreference -MAPSReporting Advanced -SubmitSamplesConsent SendSafeSamples -ErrorAction SilentlyContinue
+
+T|sec-enable-firewall|security|Enable firewall on all profiles|Turns on Windows Firewall for domain, private and public.|low|1|
+A|cmd|netsh advfirewall set allprofiles state on
+
+T|sec-disable-lm-hash|security|Disable LM hash storage|Stops Windows storing weak LAN Manager hashes.|low|1|R
+A|reg|HKLM|SYSTEM\CurrentControlSet\Control\Lsa|NoLMHash|1|dword|0|d
+A|reg|HKLM|SYSTEM\CurrentControlSet\Control\Lsa|LmCompatibilityLevel|5|dword|3|d
+
+T|sec-disable-powershell-v2|security|Disable PowerShell 2.0|Removes the legacy engine used by some attacks.|medium|1|R
+A|cmd|DISM /Online /Disable-Feature /FeatureName:MicrosoftWindowsPowerShellV2 /NoRestart
+
+T|sec-disable-rdp|security|Disable Remote Desktop|Blocks inbound RDP connections.|low|1|
+A|reg|HKLM|SYSTEM\CurrentControlSet\Control\Terminal Server|fDenyTSConnections|1|dword|0|d
+
+T|sec-enable-smartscreen|security|Enable SmartScreen|Blocks known-bad downloads and apps.|low|1|
+A|reg|HKLM|SOFTWARE\Policies\Microsoft\Windows\System|EnableSmartScreen|1|dword|0|d
+A|reg|HKLM|SOFTWARE\Policies\Microsoft\Windows\System|ShellSmartScreenLevel|Block|string|Warn|d
+
+T|sec-disable-guest-account|security|Disable guest account|Ensures the built-in Guest account stays off.|low|1|
+A|cmd|net user Guest /active:no
+
+T|sec-disable-wifi-hotspot|security|Disable mobile hotspot|Turns off the hosted network feature.|low|0|
+A|reg|HKLM|SOFTWARE\Policies\Microsoft\Windows\Network Connections|NC_PersonalFirewallConfig|0|dword|1|d
+
+T|sec-disable-remote-shell|security|Disable WinRM service|Stops the remote management listener.|medium|1|
+A|svc|WinRM|Disabled|stop
+
+T|sec-disable-telnet-client|security|Disable Telnet client|Removes the legacy telnet client feature.|low|1|
+A|cmd|dism /online /Disable-Feature /FeatureName:TelnetClient /NoRestart
+
+# ------------------------------------------------------------------ updates
+
+T|upd-pause-feature-updates|updates|Pause feature updates for a year|Sets a 365 day deferral for feature updates.|medium|1|
+A|ps|$s='HKLM:\SOFTWARE\Microsoft\WindowsUpdate\UX\Settings'; if(-not(Test-Path $s)){New-Item $s -Force|Out-Null}; $n=(Get-Date).ToUniversalTime(); Set-ItemProperty $s PauseFeatureUpdatesStartTime $n.ToString('yyyy-MM-ddTHH:mm:ssZ') -Type String -Force; Set-ItemProperty $s PauseFeatureUpdatesEndTime $n.AddDays(365).ToString('yyyy-MM-ddTHH:mm:ssZ') -Type String -Force
+
+T|upd-defer-feature-updates|updates|Defer feature updates 365 days|Policy-level deferral of new Windows versions.|medium|1|
+A|reg|HKLM|SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate|DeferFeatureUpdates|1|dword|0|d
+A|reg|HKLM|SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate|DeferFeatureUpdatesPeriodInDays|365|dword|0|d
+A|reg|HKLM|SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate|BranchReadinessLevel|20|dword|0|d
+
+T|upd-block-driver-updates|updates|Block driver updates via Windows Update|Stops Windows Update replacing your drivers.|medium|1|R
+A|reg|HKLM|SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate|ExcludeWUDriversInQualityUpdate|1|dword|0|d
+
+T|upd-no-auto-reboot|updates|Disable automatic reboot|Stops Windows restarting while you are signed in.|medium|1|
+A|reg|HKLM|SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU|NoAutoRebootWithLoggedOnUsers|1|dword|0|d
+A|reg|HKLM|SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU|AURebootRequired|1|dword|0|d
+
+T|upd-disable-p2p-updates|updates|Disable update P2P sharing|Stops sharing updates with other PCs.|low|1|
+A|reg|HKLM|SOFTWARE\Policies\Microsoft\Windows\DeliveryOptimization|DODownloadMode|0|dword|1|d
+A|reg|HKLM|SOFTWARE\Microsoft\Windows\CurrentVersion\DeliveryOptimization\Config|DODownloadMode|0|dword|1|d
+
+T|upd-disable-update-notifications|updates|Disable update notifications|Hides the update nag banners.|low|1|
+A|reg|HKCU|SOFTWARE\Microsoft\Windows\CurrentVersion\Notifications\Settings\Windows.SystemToast.WindowsUpdate|Enabled|0|dword|1|d
+
+T|upd-disable-optional-app-updates|updates|Disable automatic app updates|Stops Store apps updating in the background.|low|1|
+A|reg|HKLM|SOFTWARE\Policies\Microsoft\WindowsStore|AutoDownload|2|dword|4|d
+

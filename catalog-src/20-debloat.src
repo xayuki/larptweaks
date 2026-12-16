@@ -1,0 +1,135 @@
+# Larptweaks catalog - debloat
+
+T|debloat-xbox-app|debloat|Remove Xbox app|Uninstalls the Xbox console companion package.|low|1|
+A|appx|Microsoft.XboxApp|noprov
+
+T|debloat-xbox-gamebar|debloat|Remove Xbox Game Bar|Uninstalls the Game Bar overlay package.|low|1|
+A|appx|Microsoft.XboxGamingOverlay|noprov
+
+T|debloat-xbox-overlay|debloat|Remove Xbox game overlay|Uninstalls the legacy Xbox overlay package.|low|1|
+A|appx|Microsoft.XboxGameOverlay|noprov
+
+T|debloat-xbox-identity|debloat|Remove Xbox Identity Provider|Uninstalls the Xbox account broker.|low|1|
+A|appx|Microsoft.XboxIdentityProvider|noprov
+
+T|debloat-xbox-speech|debloat|Remove Xbox speech overlay|Uninstalls the Xbox speech-to-text overlay.|low|1|
+A|appx|Microsoft.XboxSpeechToTextOverlay|noprov
+
+T|debloat-xbox-gaming-app|debloat|Remove Xbox PC app|Uninstalls the modern Xbox app.|low|0|
+A|appx|Microsoft.GamingApp|noprov
+
+T|debloat-bing-news|debloat|Remove Bing News|Uninstalls the News app.|low|1|
+A|appx|Microsoft.BingNews|noprov
+
+T|debloat-bing-weather|debloat|Remove Bing Weather|Uninstalls the Weather app.|low|1|
+A|appx|Microsoft.BingWeather|noprov
+
+T|debloat-bing-finance|debloat|Remove Bing Finance|Uninstalls the Finance app.|low|1|
+A|appx|Microsoft.BingFinance|noprov
+
+T|debloat-bing-sports|debloat|Remove Bing Sports|Uninstalls the Sports app.|low|1|
+A|appx|Microsoft.BingSports|noprov
+
+T|debloat-cortana|debloat|Remove Cortana|Uninstalls the Cortana app and disables the assistant.|medium|1|
+A|appx|Microsoft.549981C3F5F10|noprov
+A|reg|HKLM|SOFTWARE\Policies\Microsoft\Windows\Windows Search|AllowCortana|0|dword|1|d
+
+T|debloat-solitaire|debloat|Remove Solitaire Collection|Uninstalls Microsoft Solitaire.|low|1|
+A|appx|Microsoft.MicrosoftSolitaireCollection|noprov
+
+T|debloat-skype|debloat|Remove Skype|Uninstalls the Store Skype app.|low|1|
+A|appx|Microsoft.SkypeApp|noprov
+
+T|debloat-people|debloat|Remove People|Uninstalls the People app.|low|1|
+A|appx|Microsoft.People|noprov
+
+T|debloat-yourphone|debloat|Remove Phone Link|Uninstalls the Your Phone app.|low|1|
+A|appx|Microsoft.YourPhone|noprov
+
+T|debloat-zune-music|debloat|Remove Groove Music|Uninstalls the Zune Music package.|low|1|
+A|appx|Microsoft.ZuneMusic|noprov
+
+T|debloat-zune-video|debloat|Remove Movies and TV|Uninstalls the Zune Video package.|low|1|
+A|appx|Microsoft.ZuneVideo|noprov
+
+T|debloat-gethelp|debloat|Remove Get Help|Uninstalls the Get Help app.|low|1|
+A|appx|Microsoft.GetHelp|noprov
+
+T|debloat-feedback-hub|debloat|Remove Feedback Hub|Uninstalls Windows Feedback Hub.|low|1|
+A|appx|Microsoft.WindowsFeedbackHub|noprov
+
+T|debloat-3d-viewer|debloat|Remove 3D Viewer|Uninstalls Microsoft 3D Viewer.|low|1|
+A|appx|Microsoft.Microsoft3DViewer|noprov
+
+T|debloat-print3d|debloat|Remove Print 3D|Uninstalls the 3D printing app.|low|1|
+A|appx|Microsoft.Print3D|noprov
+
+T|debloat-officehub|debloat|Remove Office Hub|Uninstalls the Office hub stub.|low|1|
+A|appx|Microsoft.MicrosoftOfficeHub|noprov
+
+T|debloat-onenote|debloat|Remove OneNote|Uninstalls the Store OneNote app.|low|1|
+A|appx|Microsoft.Office.OneNote|noprov
+
+T|debloat-teams-consumer|debloat|Remove Teams (personal)|Uninstalls the bundled personal Teams client.|low|1|
+A|appx|MicrosoftTeams|noprov
+
+T|debloat-mixed-reality|debloat|Remove Mixed Reality Portal|Uninstalls the VR portal app.|low|1|
+A|appx|Microsoft.MixedReality.Portal|noprov
+
+T|debloat-power-automate|debloat|Remove Power Automate|Uninstalls the Power Automate desktop app.|low|1|
+A|appx|Microsoft.PowerAutomateDesktop|noprov
+
+T|debloat-clipchamp|debloat|Remove Clipchamp|Uninstalls the Clipchamp video editor.|low|1|
+A|appx|Clipchamp.Clipchamp|noprov
+
+T|debloat-mail-calendar|debloat|Remove Mail and Calendar|Uninstalls the Windows Mail and Calendar app.|medium|0|
+A|appx|microsoft.windowscommunicationsapps|noprov
+
+T|debloat-todos|debloat|Remove Microsoft To Do|Uninstalls the To Do app.|low|1|
+A|appx|Microsoft.Todos|noprov
+
+T|debloat-alarms|debloat|Remove Alarms and Clock|Uninstalls the Alarms app.|low|0|
+A|appx|Microsoft.WindowsAlarms|noprov
+
+T|debloat-maps|debloat|Remove Maps|Uninstalls the Windows Maps app.|low|1|
+A|appx|Microsoft.WindowsMaps|noprov
+
+T|debloat-getstarted|debloat|Remove Tips|Uninstalls the Get Started tips app.|low|1|
+A|appx|Microsoft.Getstarted|noprov
+
+T|debloat-messaging|debloat|Remove Messaging|Uninstalls the legacy Messaging app.|low|1|
+A|appx|Microsoft.Messaging|noprov
+
+T|debloat-onedrive|debloat|Remove OneDrive|Uninstalls OneDrive and removes it from Explorer.|medium|0|
+A|ps|$exe = if (Test-Path "$env:SystemRoot\SysWOW64\OneDriveSetup.exe") { "$env:SystemRoot\SysWOW64\OneDriveSetup.exe" } else { "$env:SystemRoot\System32\OneDriveSetup.exe" }; if (Test-Path $exe) { Start-Process $exe -ArgumentList '/uninstall' -Wait }
+A|reg|HKLM|SOFTWARE\Policies\Microsoft\Windows\OneDrive|DisableFileSyncNGSC|1|dword|0|d
+
+T|debloat-consumer-features|debloat|Block consumer features|Stops Windows installing promoted apps and games automatically.|low|1|
+A|reg|HKLM|SOFTWARE\Policies\Microsoft\Windows\CloudContent|DisableWindowsConsumerFeatures|1|dword|0|d
+
+T|debloat-teams-chat-icon|debloat|Hide Teams chat icon|Removes the Chat button from the taskbar.|low|1|E
+A|reg|HKLM|SOFTWARE\Policies\Microsoft\Windows\Windows Chat|ChatIcon|3|dword|2|d
+
+T|debloat-meet-now|debloat|Remove Meet Now|Removes the Meet Now button from the taskbar.|low|1|E
+A|reg|HKCU|SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer|HideSCAMeetNow|1|dword|0|d
+
+T|debloat-3d-objects-folder|debloat|Remove 3D Objects folder|Deletes the 3D Objects shell folder.|low|1|E
+A|reg|HKLM|SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\MyComputer\NameSpace\{0DB7E03F-FC29-4DC6-9020-FF41B59E513A}|Value|*DEL*|dword||
+
+T|debloat-gallery-folder|debloat|Remove Gallery from Explorer|Removes the Gallery entry in the navigation pane.|low|1|E
+A|reg|HKLM|SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Desktop\NameSpace\{e88865ea-0e1c-4e20-9aa6-edcd0212c87c}|Value|*DEL*|dword||
+
+T|debloat-edge-startup-boost|debloat|Disable Edge startup boost|Stops Edge preloading itself in the background.|low|1|
+A|reg|HKLM|SOFTWARE\Policies\Microsoft\Edge|StartupBoostEnabled|0|dword|1|d
+
+T|debloat-edge-background|debloat|Disable Edge background mode|Stops Edge running after you close it.|low|1|
+A|reg|HKLM|SOFTWARE\Policies\Microsoft\Edge|BackgroundModeEnabled|0|dword|1|d
+
+T|debloat-edge-sidebar|debloat|Disable Edge sidebar|Removes the Edge sidebar surface.|low|1|
+A|reg|HKLM|SOFTWARE\Policies\Microsoft\Edge|HubsSidebarEnabled|0|dword|1|d
+
+T|debloat-edge-first-run|debloat|Disable Edge first-run|Skips the Edge welcome and import screens.|low|1|
+A|reg|HKLM|SOFTWARE\Policies\Microsoft\Edge|HideFirstRunExperience|1|dword|0|d
+
+T|debloat-news-and-interests|debloat|Remove taskbar news feed|Removes the weather and news widget from the taskbar.|low|1|E
+A|reg|HKCU|SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Advanced|TaskbarFeeds|0|dword|1|d

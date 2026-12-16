@@ -1,0 +1,290 @@
+# Larptweaks catalog - reimplemented from the Avallon tweak manifest
+# Section map: network, system, telemetry, graphics, input, misc
+
+# =================================================================== network
+
+T|av-disable-autodisconnect|network|Disable Auto Disconnect|Stops Windows closing idle SMB sessions automatically.|low|1|
+A|reg|HKLM|SYSTEM\CurrentControlSet\Services\LanmanServer\Parameters|AutoDisconnect|4294967295|dword|15|d
+
+T|av-arp-cache|network|Optimize ARP cache lifetime|Keeps resolved ARP entries longer so the stack re-learns neighbours less often.|low|1|
+A|reg|HKLM|SYSTEM\CurrentControlSet\Services\Tcpip\Parameters|ArpCacheLife|600|dword|120|d
+A|reg|HKLM|SYSTEM\CurrentControlSet\Services\Tcpip\Parameters|ArpCacheMinReferencedLife|600|dword|600|d
+
+T|av-tcp-autotuning-normal|network|Set TCP auto-tuning to normal|Uses the standard receive-window growth curve instead of the restricted level.|low|1|
+A|cmd|netsh int tcp set global autotuninglevel=normal
+
+T|av-tcp-heuristics-off|network|Disable window scaling heuristics|Stops Windows throttling the window size on high-latency links.|low|1|
+A|cmd|netsh int tcp set heuristics disabled
+
+T|av-ecn-off|network|Disable ECN capability|Turns off Explicit Congestion Notification negotiation.|low|1|
+A|cmd|netsh int tcp set global ecncapability=disabled
+
+T|av-rss-on|network|Enable Receive Side Scaling|Spreads receive processing across all cores.|low|1|
+A|cmd|netsh int tcp set global rss=enabled
+
+T|av-rsc-off|network|Disable Receive Segment Coalescing|Stops the NIC merging packets into large segments, which can spike latency.|low|1|
+A|cmd|netsh int tcp set global rsc=disabled
+
+T|av-dca-on|network|Enable Direct Cache Access|Lets the NIC push packet data straight into CPU cache.|low|1|
+A|cmd|netsh int tcp set global dca=enabled
+
+T|av-netdma-on|network|Enable NetDMA|Allows the NIC DMA engine to move payloads into memory without the CPU.|medium|0|
+A|cmd|netsh int tcp set global netdma=enabled
+
+T|av-initial-rto|network|Lower initial retransmission timeout|Retries an unanswered SYN after 1 second instead of 3.|low|1|
+A|cmd|netsh int tcp set global initialRto=1000
+
+T|av-syn-retrans|network|Cap SYN retransmissions at 2|Gives up on dead hosts faster instead of stalling for 21 seconds.|low|1|
+A|cmd|netsh int tcp set global maxsynretransmissions=2
+
+T|av-nonsack-resiliency|network|Enable non-SACK RTT resiliency|Keeps throughput reasonable against peers without selective ACK.|low|0|
+A|cmd|netsh int tcp set global nonsackrttresiliency=enabled
+
+T|av-tcp-sack|network|Enable selective acknowledgements|Lets the stack retransmit only the lost segments instead of the whole window.|low|1|R
+A|reg|HKLM|SYSTEM\CurrentControlSet\Services\Tcpip\Parameters|SackOpts|1|dword|1|d
+
+T|av-tcp-timestamps-off|network|Disable TCP timestamps|Drops the 12-byte RFC 1323 timestamp option from every packet.|low|1|R
+A|reg|HKLM|SYSTEM\CurrentControlSet\Services\Tcpip\Parameters|Tcp1323Opts|1|dword|3|d
+
+T|av-tcp-window-scaling|network|Enable TCP window scaling|Allows receive windows larger than 65,535 bytes.|low|1|R
+A|reg|HKLM|SYSTEM\CurrentControlSet\Services\Tcpip\Parameters|Tcp1323Opts|3|dword|3|d
+
+T|av-tcp-max-dup-acks|network|Lower duplicate ACK threshold|Triggers fast retransmit after 2 duplicate ACKs.|low|1|R
+A|reg|HKLM|SYSTEM\CurrentControlSet\Services\Tcpip\Parameters|TcpMaxDupAcks|2|dword|2|d
+
+T|av-default-ttl|network|Set default TTL to 64|Standard hop limit for IPv4 traffic.|low|0|R
+A|reg|HKLM|SYSTEM\CurrentControlSet\Services\Tcpip\Parameters|DefaultTTL|64|dword|128|d
+
+T|av-time-wait|network|Reduce TIME_WAIT to 30s|Releases closed-socket ports four times faster.|low|1|R
+A|reg|HKLM|SYSTEM\CurrentControlSet\Services\Tcpip\Parameters|TcpTimedWaitDelay|30|dword|240|d
+
+T|av-max-user-port|network|Raise the ephemeral port ceiling|Raises the dynamic port range top from 5000 to 65534.|low|1|R
+A|reg|HKLM|SYSTEM\CurrentControlSet\Services\Tcpip\Parameters|MaxUserPort|65534|dword|5000|d
+
+T|av-nagle-off|network|Disable Nagle's algorithm|Sends small packets immediately instead of waiting to coalesce them.|low|1|R
+A|reg|HKLM|SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Interfaces|TcpAckFrequency|1|dword|2|d
+A|reg|HKLM|SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Interfaces|TCPNoDelay|1|dword|0|d
+
+T|av-network-throttling-off|network|Disable network throttling|Removes the 10 packets-per-millisecond cap on non-multimedia traffic.|low|1|
+A|reg|HKLM|SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile|NetworkThrottlingIndex|4294967295|dword|10|d
+
+T|av-qos-reservation|network|Release the QoS reservation|Drops the reserved 20% of link bandwidth to 0.|low|1|
+A|reg|HKLM|SOFTWARE\Policies\Microsoft\Windows\Psched|NonBestEffortLimit|0|dword|80|d
+
+T|av-ipv6-off|network|Disable IPv6|Unbinds and disables the IPv6 stack. Some apps and Xbox networking need it.|medium|0|R
+A|reg|HKLM|SYSTEM\CurrentControlSet\Services\Tcpip6\Parameters|DisabledComponents|255|dword|0|d
+
+T|av-isatap-off|network|Disable ISATAP|Turns off the Intra-Site Automatic Tunnel Addressing Protocol adapter.|low|1|R
+A|cmd|netsh int isatap set state disabled
+
+T|av-teredo-off|network|Disable Teredo|Turns off Microsoft's IPv6-over-UDP tunnel.|low|1|R
+A|cmd|netsh int teredo set state disabled
+
+T|av-weak-host|network|Enable weak host model|Lets an interface send traffic sourced from another interface's address.|low|0|R
+A|cmd|netsh int ip set global weakhostsend=enabled weakhostreceive=enabled
+
+T|av-tcp-security-profiles-off|network|Disable TCP security profiles|Skips the MPP and TCP profiles hardening pass for a leaner stack.|medium|0|R
+A|cmd|netsh int tcp set security mpp=disabled profiles=disabled
+
+T|av-task-offload|network|Allow full task offloading|Leaves checksum and IPsec work on the NIC.|low|1|R
+A|reg|HKLM|SYSTEM\CurrentControlSet\Services\Tcpip\Parameters|DisableTaskOffload|0|dword|1|d
+
+T|av-oplocks-off|network|Disable SMB oplocks|Stops opportunistic locking, which fixes file-lock stalls on shares.|medium|0|R
+A|reg|HKLM|SYSTEM\CurrentControlSet\Services\LanmanWorkstation\Parameters|UseOpportunisticLocking|0|dword|1|d
+
+T|av-sharing-violations|network|Shorten sharing-violation retries|Retries a locked file immediately instead of backing off 500ms.|low|1|R
+A|reg|HKLM|SYSTEM\CurrentControlSet\Services\LanmanWorkstation\Parameters|SharingViolationDelay|0|dword|200|d
+A|reg|HKLM|SYSTEM\CurrentControlSet\Services\LanmanWorkstation\Parameters|SharingViolationRetries|0|dword|5|d
+
+T|av-irp-stack|network|Increase SMB IRP stack size|Gives file-sharing requests a deeper I/O stack.|low|0|R
+A|reg|HKLM|SYSTEM\CurrentControlSet\Services\LanmanServer\Parameters|IRPStackSize|32|dword|15|d
+
+T|av-delivery-optimization-off|updates|Disable Delivery Optimization|Stops Windows uploading update fragments to other PCs.|low|1|
+A|reg|HKLM|SOFTWARE\Policies\Microsoft\Windows\DeliveryOptimization|DODownloadMode|0|dword|1|d
+
+T|av-adapter-interrupt-moderation-off|network|Disable NIC interrupt moderation|The adapter raises an interrupt per packet instead of batching.|low|0|
+A|ps|Get-NetAdapter -Physical -EA SilentlyContinue | ForEach-Object { try { Set-NetAdapterAdvancedProperty -Name $_.Name -RegistryKeyword '*InterruptModeration' -RegistryValue 0 -EA Stop } catch {} }
+
+T|av-adapter-flow-control-off|network|Disable NIC flow control|Stops pause frames from throttling the link.|low|1|
+A|ps|Get-NetAdapter -Physical -EA SilentlyContinue | ForEach-Object { try { Set-NetAdapterAdvancedProperty -Name $_.Name -RegistryKeyword '*FlowControl' -RegistryValue 0 -EA Stop } catch {} }
+
+T|av-adapter-jumbo-frames|network|Enable 9K jumbo frames|Raises the MTU to 9014 on adapters that support it. Needs a matching switch.|medium|0|
+A|ps|Get-NetAdapter -Physical -EA SilentlyContinue | ForEach-Object { try { Set-NetAdapterAdvancedProperty -Name $_.Name -RegistryKeyword '*JumboPacket' -RegistryValue 9014 -EA Stop } catch {} }
+
+T|av-adapter-buffers|network|Maximise NIC transmit and receive buffers|Raises both descriptor rings to the largest value the driver exposes.|low|0|
+A|ps|Get-NetAdapter -Physical -EA SilentlyContinue | ForEach-Object { $n=$_.Name; try { Set-NetAdapterAdvancedProperty -Name $n -RegistryKeyword '*ReceiveBuffers' -RegistryValue 4096 -EA Stop } catch {}; try { Set-NetAdapterAdvancedProperty -Name $n -RegistryKeyword '*TransmitBuffers' -RegistryValue 4096 -EA Stop } catch {} }
+
+T|av-adapter-offloads-off|network|Disable NIC checksum and LSO offloads|Moves checksum and large-send work back to the CPU, removing NIC-side latency.|medium|0|
+A|ps|Get-NetAdapter -Physical -EA SilentlyContinue | ForEach-Object { $n=$_.Name; foreach($k in @('*ChecksumOffloadIPv4','*ChecksumOffloadIPv6','*LsoV2IPv4','*LsoV2IPv6')){ try { Set-NetAdapterAdvancedProperty -Name $n -RegistryKeyword $k -RegistryValue 0 -EA Stop } catch {} } }
+
+T|av-nic-power-saving-off|network|Disable NIC power management|Stops the adapter being powered down to save energy.|low|1|
+A|ps|Get-NetAdapter -Physical -EA SilentlyContinue | ForEach-Object { try { Set-NetAdapterAdvancedProperty -Name $_.Name -RegistryKeyword 'PnPCapabilities' -RegistryValue 24 -EA Stop } catch {} }
+
+# ==================================================================== system
+
+T|av-fast-startup-off|optimize|Disable Fast Startup|Forces a full cold boot instead of hybrid hibernation. Needs a reboot.|low|1|R
+A|reg|HKLM|SYSTEM\CurrentControlSet\Control\Session Manager\Power|HiberbootEnabled|0|dword|1|d
+
+T|av-hibernation-off|optimize|Disable hibernation|Frees hiberfil.sys and removes deep sleep states.|low|1|R
+A|cmd|powercfg /hibernate off
+
+T|av-hags-on|gaming|Enable Hardware Accelerated GPU Scheduling|Moves GPU memory scheduling from the CPU into the GPU driver.|low|1|R
+A|reg|HKLM|SYSTEM\CurrentControlSet\Control\GraphicsDrivers|HwSchMode|2|dword|1|d
+
+T|av-memory-compression-off|optimize|Disable memory compression|Stops the memory manager compressing pages. Wants 32 GB or more.|medium|0|
+A|ps|Disable-MMAgent -MemoryCompression -EA SilentlyContinue
+
+T|av-sysmain-off|services|Disable SysMain (Superfetch)|Stops the prefetch service on SSD-only systems.|medium|0|
+A|svc|SysMain|Disabled|stop
+
+T|av-ntfs-tunneling-off|optimize|Disable NTFS file tunneling|Stops renames of same-named files inheriting the old file's timestamps.|low|1|R
+A|reg|HKLM|SYSTEM\CurrentControlSet\Control\FileSystem|MaximumTunnelEntries|0|dword|32|d
+
+T|av-power-throttling-off|optimize|Disable power throttling|Stops Windows capping background CPU clocks via EcoQoS.|low|1|
+A|ps|powercfg /setacvalueindex SCHEME_CURRENT SUB_PROCESSOR PERFBOOSTMODE 2; powercfg /setdcvalueindex SCHEME_CURRENT SUB_PROCESSOR PERFBOOSTMODE 2; powercfg /setactive SCHEME_CURRENT
+
+T|av-pstate-max|hardware|Pin processor to P0|Sets the minimum processor state to 100% on AC.|medium|0|
+A|cmd|powercfg /setacvalueindex SCHEME_CURRENT SUB_PROCESSOR PROCTHROTTLEMIN 100
+
+T|av-mmcss-responsiveness|gaming|Zero MMCSS system responsiveness|Gives multimedia and game threads the CPU ahead of background work.|low|1|
+A|reg|HKLM|SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile|SystemResponsiveness|0|dword|20|d
+
+T|av-games-task-priority|gaming|Raise the Games task priority|Runs the Games multimedia profile at priority 6 with a 100% CPU share.|low|1|
+A|reg|HKLM|SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile\Tasks\Games|Priority|6|dword|2|d
+A|reg|HKLM|SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile\Tasks\Games|Scheduling Category|High|string|Medium|d
+A|reg|HKLM|SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile\Tasks\Games|SFIO Priority|High|string|Normal|d
+A|reg|HKLM|SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile\Tasks\Games|CPU Rate|0|dword|0|d
+
+T|av-game-mode-on|gaming|Enable Game Mode|Lets Windows prioritise the foreground game and suppress background work.|low|1|
+A|reg|HKCU|SOFTWARE\Microsoft\GameBar|AllowAutoGameMode|1|dword|1|d
+A|reg|HKCU|SOFTWARE\Microsoft\GameBar|AutoGameModeEnabled|1|dword|1|d
+
+T|av-disable-gamebar|gaming|Disable Game Bar overlay|Stops the Xbox Game Bar hook and its background capture.|low|1|
+A|reg|HKCU|SOFTWARE\Microsoft\Windows\CurrentVersion\GameDVR|AppCaptureEnabled|0|dword|1|d
+A|reg|HKLM|SOFTWARE\Policies\Microsoft\Windows\GameDVR|AllowGameDVR|0|dword|1|d
+
+T|av-fso-on|gaming|Enable fullscreen optimizations|Keeps FSO enabled so games get independent flip presentation.|low|1|
+A|reg|HKCU|System\GameConfigStore|GameDVR_FSEBehaviorMode|0|dword|2|d
+A|reg|HKCU|System\GameConfigStore|GameDVR_HonorUserFSEBehaviorMode|1|dword|0|d
+
+T|av-mpo-off|gaming|Disable Multi-Plane Overlay|Fixes flicker and black screens on some GPUs. Removed in newer drivers.|medium|0|R
+A|reg|HKLM|SOFTWARE\Microsoft\Windows\Dwm|OverlayTestMode|5|dword|5|d
+
+T|av-legacy-drivers-off|optimize|Do not start unused legacy drivers|Sets the listed legacy drivers to demand-start.|medium|0|R
+A|ps|foreach($d in @('RtlFx','NdisWanBh','BthPan','Mouclass')){ $p="HKLM:\SYSTEM\CurrentControlSet\Services\$d"; if(Test-Path $p){ Set-ItemProperty $p Start 4 -Type DWord -EA SilentlyContinue } }
+
+T|av-windowed-game-priority|gaming|Boost foreground windowed games|Lowers the foreground scheduler quantum for the active window.|low|1|R
+A|reg|HKLM|SYSTEM\CurrentControlSet\Control\PriorityControl|Win32PrioritySeparation|38|dword|2|d
+
+# =================================================================== telemetry
+
+T|av-error-reporting-off|privacy|Disable Windows Error Reporting|Stops crash dumps being queued and sent to Microsoft.|low|1|
+A|reg|HKLM|SOFTWARE\Microsoft\Windows\Windows Error Reporting|Disabled|1|dword|0|d
+
+T|av-gpu-energy-drv-off|privacy|Disable GPU energy driver|Stops GpuEnergyDrv recording per-component power traces.|low|1|R
+A|reg|HKLM|SYSTEM\CurrentControlSet\Services\GpuEnergyDrv|Start|4|dword|3|d
+
+T|av-remediation-off|optimize|Disable the Remediation service|Stops the background remediation agent that repairs Windows components.|low|1|
+A|svc|Remediation|Disabled|stop
+
+T|av-office-telemetry-off|privacy|Disable Office telemetry|Turns off the Office 2016+ client telemetry agent.|low|1|
+A|reg|HKCU|SOFTWARE\Microsoft\Office\16.0\Common\ClientTelemetry|DisableTelemetry|1|dword|0|d
+A|reg|HKCU|SOFTWARE\Policies\Microsoft\Office\16.0\Common\ClientTelemetry|SendTelemetry|3|dword|1|d
+
+T|av-vs-telemetry-off|privacy|Disable Visual Studio telemetry|Opts the VS telemetry service out.|low|1|
+A|reg|HKCU|SOFTWARE\Microsoft\VisualStudio\Telemetry|TurnOffSwitch|1|dword|0|d
+
+T|av-dotnet-telemetry-off|privacy|Disable .NET CLI telemetry|Sets the DOTNET_CLI_TELEMETRY_OPTOUT environment variable.|low|1|
+A|cmd|setx DOTNET_CLI_TELEMETRY_OPTOUT 1 /M
+
+T|av-online-troubleshooting-off|privacy|Disable online troubleshooting|Stops Windows contacting Microsoft to fetch troubleshooters.|low|1|
+A|reg|HKLM|SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System|EnableOnlineTroubleshooting|0|dword|1|d
+
+T|av-telemetry-firewall-block|privacy|Block telemetry with firewall rules|Adds outbound blocks for the DiagTrack and Wermgr executables.|medium|0|
+A|ps|$r=@(@('Larptweaks DiagTrack','%SystemRoot%\System32\diagtrack.dll'),@('Larptweaks Wermgr','%SystemRoot%\System32\wermgr.exe')); foreach($x in $r){ if(-not (Get-NetFirewallRule -DisplayName $x[0] -EA SilentlyContinue)){ New-NetFirewallRule -DisplayName $x[0] -Direction Outbound -Program $x[1] -Action Block -Profile Any -EA SilentlyContinue | Out-Null } }
+
+# ==================================================================== privacy
+
+T|av-activity-history-off|privacy|Disable activity history|Stops Windows building a timeline of opened apps and documents.|low|1|
+A|reg|HKLM|SOFTWARE\Policies\Microsoft\Windows\System|EnableActivityFeed|0|dword|1|d
+A|reg|HKLM|SOFTWARE\Policies\Microsoft\Windows\System|PublishUserActivities|0|dword|1|d
+A|reg|HKLM|SOFTWARE\Policies\Microsoft\Windows\System|UploadUserActivities|0|dword|1|d
+
+T|av-setting-sync-off|privacy|Disable settings sync|Stops themes, passwords and preferences syncing to the Microsoft account.|low|1|
+A|reg|HKLM|SOFTWARE\Policies\Microsoft\Windows\SettingSync|DisableSettingSync|2|dword|0|d
+A|reg|HKLM|SOFTWARE\Policies\Microsoft\Windows\SettingSync|DisableSettingSyncUserOverride|1|dword|0|d
+
+T|av-shared-experiences-off|privacy|Disable shared experiences|Turns off cross-device continue and nearby sharing.|low|1|
+A|reg|HKLM|SOFTWARE\Policies\Microsoft\Windows\System|EnableMmx|0|dword|1|d
+A|reg|HKLM|SOFTWARE\Policies\Microsoft\Windows\System|EnableCdp|0|dword|1|d
+
+T|av-spotlight-off|appearance|Disable Windows Spotlight|Stops the Bing lock screen image feed and its network traffic.|low|1|
+A|reg|HKCU|SOFTWARE\Policies\Microsoft\Windows\CloudContent|DisableSpotlightCollectionOnDesktop|1|dword|0|d
+A|reg|HKCU|SOFTWARE\Microsoft\Windows\CurrentVersion\ContentDeliveryManager|RotatingLockScreenEnabled|0|dword|1|d
+
+T|av-onedrive-sync-off|debloat|Disable OneDrive file sync|Blocks the OneDrive sync engine through policy.|medium|0|
+A|reg|HKLM|SOFTWARE\Policies\Microsoft\Windows\OneDrive|DisableFileSyncNGSC|1|dword|0|d
+
+T|av-automatic-maintenance-off|optimize|Disable automatic maintenance|Stops the idle maintenance window that runs updates and diagnostics.|medium|0|
+A|reg|HKLM|SOFTWARE\Microsoft\Windows NT\CurrentVersion\Schedule\Maintenance|MaintenanceDisabled|1|dword|0|d
+
+T|av-insider-experiments-off|privacy|Disable feature experimentation|Blocks Microsoft A/B testing flags on this machine.|low|1|
+A|reg|HKLM|SOFTWARE\Microsoft\PolicyManager\current\device\System|AllowExperimentation|0|dword|1|d
+
+T|av-menu-show-delay|appearance|Remove menu show delay|Start and context flyouts open instantly instead of after 400ms.|low|1|
+A|reg|HKCU|Control Panel\Desktop|MenuShowDelay|0|string|400|d
+
+T|av-recent-files-off|privacy|Disable recent files|Stops Explorer tracking and listing recently opened documents.|low|1|E
+A|reg|HKCU|SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Advanced|Start_TrackDocs|0|dword|1|d
+
+T|av-search-history-off|privacy|Disable search history|Stops the search box storing your queries locally.|low|1|
+A|reg|HKCU|SOFTWARE\Microsoft\Windows\CurrentVersion\Search|BingSearchEnabled|0|dword|1|d
+A|reg|HKCU|SOFTWARE\Microsoft\Windows\CurrentVersion\Search|CortanaConsent|0|dword|1|d
+
+T|av-edge-privacy|privacy|Lock down Edge telemetry and extras|Applies Edge policies that kill telemetry, shopping, Copilot and first-run noise.|low|1|
+A|reg|HKLM|SOFTWARE\Policies\Microsoft\Edge|MetricsReportingEnabled|0|dword|1|d
+A|reg|HKLM|SOFTWARE\Policies\Microsoft\Edge|SendSiteInfoToImproveServices|0|dword|1|d
+A|reg|HKLM|SOFTWARE\Policies\Microsoft\Edge|PersonalizationReportingEnabled|0|dword|1|d
+A|reg|HKLM|SOFTWARE\Policies\Microsoft\Edge|EdgeShoppingAssistantEnabled|0|dword|1|d
+A|reg|HKLM|SOFTWARE\Policies\Microsoft\Edge|ShowRecommendationsEnabled|0|dword|1|d
+A|reg|HKLM|SOFTWARE\Policies\Microsoft\Edge|HubsSidebarEnabled|0|dword|1|d
+A|reg|HKLM|SOFTWARE\Policies\Microsoft\Edge|CopilotCDPPageContext|0|dword|1|d
+
+T|av-widgets-off|debloat|Disable Widgets board|Removes the Widgets button, feed and lock-screen widgets.|low|1|E
+A|reg|HKLM|SOFTWARE\Policies\Microsoft\Dsh|AllowNewsAndInterests|0|dword|1|d
+
+T|av-background-lookups-off|privacy|Disable background online lookups|Stops Windows fetching fonts, device metadata and media details in the background.|low|1|
+A|reg|HKLM|SOFTWARE\Microsoft\Windows\CurrentVersion\Device Metadata|PreventDeviceMetadataFromNetwork|1|dword|0|d
+A|reg|HKLM|SOFTWARE\Policies\Microsoft\Windows\CloudContent|DisableCloudOptimizedContent|1|dword|0|d
+
+# =================================================================== graphics
+
+T|av-tdr-off|hardware|Disable GPU timeout detection|Stops Windows resetting a hung GPU after 2 seconds. A real hang freezes the screen.|high|0|R
+A|reg|HKLM|SYSTEM\CurrentControlSet\Control\GraphicsDrivers|TdrLevel|0|dword|3|d
+
+T|av-msi-mode-gpu|hardware|Enable MSI mode on the GPU|Switches the graphics adapter from line to message-signalled interrupts.|medium|0|R
+A|ps|$k='HKLM:\SYSTEM\CurrentControlSet\Enum\PCI'; Get-ChildItem $k -EA SilentlyContinue | ForEach-Object { $d=$_; Get-ChildItem $d.PSPath -EA SilentlyContinue | ForEach-Object { $v=(Get-ItemProperty $_.PSPath -Name ClassGUID -EA SilentlyContinue).ClassGUID; if($v -eq '{4d36e968-e325-11ce-bfc1-08002be10318}'){ New-ItemProperty -Path $_.PSPath -Name 'MSISupported' -Value 1 -PropertyType DWord -Force -EA SilentlyContinue | Out-Null } } }
+
+T|av-ulps-off|hardware|Disable AMD Ultra Low Power State|Stops the AMD GPU dropping into ULPS, which can cause wake stutter.|medium|0|R
+A|ps|$base='HKLM:\SYSTEM\CurrentControlSet\Control\Class\{4d36e968-e325-11ce-bfc1-08002be10318}'; Get-ChildItem $base -EA SilentlyContinue | Where-Object { $_.PSChildName -match '^\d{4}$' } | ForEach-Object { New-ItemProperty -Path $_.PSPath -Name 'EnableUlps' -Value 0 -PropertyType DWord -Force -EA SilentlyContinue | Out-Null }
+
+T|av-nv-hdcp-off|hardware|Disable NVIDIA HDCP|Turns off the HDCP handshake for the NVIDIA display link.|medium|0|R
+A|reg|HKLM|SYSTEM\CurrentControlSet\Services\nvlddmkm\Parameters|DisableHDCP|1|dword|0|d
+
+T|av-nv-aspm-off|hardware|Disable NVIDIA ASPM|Keeps the NVIDIA PCIe link out of low-power states.|medium|0|R
+A|reg|HKLM|SYSTEM\CurrentControlSet\Services\nvlddmkm\Parameters|DisableASPM|1|dword|0|d
+
+T|av-flip-queue|gaming|Reduce the pre-rendered frame queue|Drops the driver flip queue from 3 to 1.|low|1|R
+A|ps|$base='HKLM:\SYSTEM\CurrentControlSet\Control\Class\{4d36e968-e325-11ce-bfc1-08002be10318}'; Get-ChildItem $base -EA SilentlyContinue | Where-Object { $_.PSChildName -match '^\d{4}$' } | ForEach-Object { New-ItemProperty -Path $_.PSPath -Name 'FlipQueueSize' -Value 1 -PropertyType DWord -Force -EA SilentlyContinue | Out-Null }
+
+T|av-amd-external-events-off|services|Disable AMD External Events service|Stops the service that dispatches display hotplug events for Radeon.|medium|0|
+A|ps|$n='AMD External Events Utility'; sc.exe stop "$n" | Out-Null; sc.exe config "$n" start= disabled | Out-Null
+
+T|av-amd-crash-defender-off|services|Disable AMD Crash Defender|Stops the crash-recovery service and its kernel drivers.|medium|0|R
+A|ps|$n='AMD Crash Defender Service'; sc.exe stop "$n" | Out-Null; sc.exe config "$n" start= disabled | Out-Null
+
+T|av-nv-ecc-off|hardware|Disable NVIDIA ECC|Turns off error-correcting memory and scrubbing. Only on compute cards.|high|0|R
+A|cmd|nvidia-smi -e 0
+
+T|av-nv-shortcuts-off|hardware|Disable NVIDIA global hotkeys|Unbinds the GeForce Experience hotkey capture.|low|1|
+A|ps|$p='HKCU:\SOFTWARE\NVIDIA Corporation\Global\NvCplApi\Policies'; if(-not (Test-Path $p)){ New-Item $p -Force | Out-Null }; Set-ItemProperty $p -Name 'SedonaDisableHotkeys' -Value 1 -Type DWord -EA SilentlyContinue

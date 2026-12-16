@@ -1,0 +1,121 @@
+[
+  {
+    "id": "hone-power-plan-v5",
+    "name": "Hone Ultimate power plan",
+    "category": "optimize",
+    "description": "Imports the Hone Ultimate power scheme (shipped as HoneV5.pow) and makes it active. Reverting restores the scheme that was active before and deletes the imported copy.",
+    "risk": "medium",
+    "recommended": false,
+    "requiresReboot": false,
+    "requiresExplorer": false,
+    "actions": [
+      { "type": "powerplan", "file": "data/hone-v5.pow" }
+    ],
+    "revert": [
+      { "type": "powerplan" }
+    ],
+    "source": "hone"
+  },
+  {
+    "id": "hone-clean-discord-cache",
+    "name": "Clear Discord caches",
+    "category": "optimize",
+    "description": "Removes the Cache, Code Cache and GPUCache folders of Discord stable, PTB and Canary. The client rebuilds them on next launch; nothing is deleted from your account.",
+    "risk": "low",
+    "recommended": false,
+    "requiresReboot": false,
+    "requiresExplorer": false,
+    "actions": [
+      {
+        "type": "cmd",
+        "command": "for %D in (discord discordptb discordcanary) do @(rd /s /q \"%appdata%\\%D\\Cache\" 2>nul & rd /s /q \"%appdata%\\%D\\Code Cache\" 2>nul & rd /s /q \"%appdata%\\%D\\GPUCache\" 2>nul & rd /s /q \"%appdata%\\%D\\blob_storage\" 2>nul)"
+      }
+    ],
+    "source": "hone"
+  },
+  {
+    "id": "hone-clean-steam-cache",
+    "name": "Clear Steam web and app cache",
+    "category": "optimize",
+    "description": "Deletes Steam's appcache, htmlcache, logs and crash dumps from the default install locations. Steam rebuilds them on next start; game files and downloads are untouched.",
+    "risk": "low",
+    "recommended": false,
+    "requiresReboot": false,
+    "requiresExplorer": false,
+    "actions": [
+      {
+        "type": "cmd",
+        "command": "for %R in (\"C:\\Program Files (x86)\\Steam\" \"C:\\Program Files\\Steam\") do @(if exist \"%~R\" (rd /s /q \"%~R\\appcache\" 2>nul & rd /s /q \"%~R\\htmlcache\" 2>nul & rd /s /q \"%~R\\logs\" 2>nul & rd /s /q \"%~R\\dumps\" 2>nul))"
+      }
+    ],
+    "source": "hone"
+  },
+  {
+    "id": "hone-clean-thumbnail-cache",
+    "name": "Rebuild thumbnail and icon cache",
+    "category": "optimize",
+    "description": "Restarts Explorer, deletes thumbcache_*.db and iconcache_*.db, then brings Explorer back. Clears stale thumbnails and shrinks the Explorer cache folder.",
+    "risk": "low",
+    "recommended": false,
+    "requiresReboot": false,
+    "requiresExplorer": false,
+    "actions": [
+      {
+        "type": "cmd",
+        "command": "taskkill /f /im explorer.exe >nul 2>&1 & timeout /t 1 /nobreak >nul & del /f /q /a \"%localappdata%\\Microsoft\\Windows\\Explorer\\thumbcache_*.db\" >nul 2>&1 & del /f /q /a \"%localappdata%\\Microsoft\\Windows\\Explorer\\iconcache_*.db\" >nul 2>&1 & start \"\" explorer.exe"
+      }
+    ],
+    "source": "hone"
+  },
+  {
+    "id": "hone-rebuild-font-cache",
+    "name": "Rebuild the font cache",
+    "category": "optimize",
+    "description": "Stops the FontCache service, deletes the LocalService font cache files and starts the service again. Useful when fonts render garbled or the cache has grown large.",
+    "risk": "low",
+    "recommended": false,
+    "requiresReboot": false,
+    "requiresExplorer": false,
+    "actions": [
+      {
+        "type": "cmd",
+        "command": "net stop FontCache /y >nul 2>&1 & del /f /q \"%windir%\\ServiceProfiles\\LocalService\\AppData\\Local\\FontCache\\*\" >nul 2>&1 & net start FontCache >nul 2>&1"
+      }
+    ],
+    "source": "hone"
+  },
+  {
+    "id": "hone-clean-crash-logs",
+    "name": "Clear crash dumps and WER reports",
+    "category": "optimize",
+    "description": "Deletes user crash dumps and the Windows Error Reporting archive and queue. Frees space after a run of crashes; Windows recreates the folders when needed.",
+    "risk": "low",
+    "recommended": false,
+    "requiresReboot": false,
+    "requiresExplorer": false,
+    "actions": [
+      {
+        "type": "cmd",
+        "command": "del /f /q /s \"%localappdata%\\CrashDumps\\*\" >nul 2>&1 & del /f /q /s \"%localappdata%\\Microsoft\\Windows\\WER\\ReportArchive\\*\" >nul 2>&1 & del /f /q /s \"%localappdata%\\Microsoft\\Windows\\WER\\ReportQueue\\*\" >nul 2>&1"
+      }
+    ],
+    "source": "hone"
+  },
+  {
+    "id": "hone-clean-recent-documents",
+    "name": "Clear recent documents list",
+    "category": "privacy",
+    "description": "Empties the Recent items folder that Explorer and jump lists read from. The history of opened files is not recoverable afterwards.",
+    "risk": "low",
+    "recommended": false,
+    "requiresReboot": false,
+    "requiresExplorer": false,
+    "actions": [
+      {
+        "type": "cmd",
+        "command": "del /f /q /s \"%appdata%\\Microsoft\\Windows\\Recent\\*\" >nul 2>&1"
+      }
+    ],
+    "source": "hone"
+  }
+]

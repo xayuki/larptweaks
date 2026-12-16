@@ -1,0 +1,118 @@
+# Larptweaks catalog - extra: wifi, input, telemetry tasks, bcd, security
+# Values sourced from documented NDIS keywords, accessibility keys and bcdedit options.
+
+# ------------------------------------------------------------------- wifi
+
+T|wifi-disable-wake-magic|network|Disable Wake on Magic Packet|Stops the adapter waking the PC on a magic packet.|low|1|
+A|ps|Get-NetAdapter -Physical -ErrorAction SilentlyContinue | ForEach-Object { try { Set-NetAdapterAdvancedProperty -Name $_.Name -RegistryKeyword '*WakeOnMagicPacket' -RegistryValue 0 -ErrorAction Stop } catch {} }
+
+T|wifi-disable-wake-pattern|network|Disable Wake on Pattern Match|Stops the adapter waking on matching traffic patterns.|low|1|
+A|ps|Get-NetAdapter -Physical -ErrorAction SilentlyContinue | ForEach-Object { try { Set-NetAdapterAdvancedProperty -Name $_.Name -RegistryKeyword '*WakeOnPattern' -RegistryValue 0 -ErrorAction Stop } catch {} }
+
+T|wifi-disable-mimo-power-save|network|Disable MIMO power save|Keeps all radio chains active for throughput.|low|1|
+A|ps|Get-NetAdapter -Physical -ErrorAction SilentlyContinue | ForEach-Object { try { Set-NetAdapterAdvancedProperty -Name $_.Name -RegistryKeyword '*MIMOPowerSaveMode' -RegistryValue 3 -ErrorAction Stop } catch {} }
+
+T|wifi-min-roaming|network|Minimise roaming aggressiveness|Sticks to a strong AP instead of hunting for a better one.|low|1|
+A|ps|Get-NetAdapter -Physical -ErrorAction SilentlyContinue | ForEach-Object { try { Set-NetAdapterAdvancedProperty -Name $_.Name -RegistryKeyword '*RoamAggressiveness' -RegistryValue 1 -ErrorAction Stop } catch {} }
+
+T|wifi-max-transmit|network|Maximise transmit power|Runs the radio at full transmit power.|low|1|
+A|ps|Get-NetAdapter -Physical -ErrorAction SilentlyContinue | ForEach-Object { try { Set-NetAdapterAdvancedProperty -Name $_.Name -RegistryKeyword '*TransmitPower' -RegistryValue 5 -ErrorAction Stop } catch {} }
+
+T|wifi-disable-power-save|network|Disable Wi-Fi power saving|Keeps the adapter awake instead of powering down idle.|low|1|
+A|ps|Get-NetAdapter -Physical -ErrorAction SilentlyContinue | ForEach-Object { try { Set-NetAdapterAdvancedProperty -Name $_.Name -RegistryKeyword '*PowerSaveMode' -RegistryValue 0 -ErrorAction Stop } catch {} }
+
+T|wifi-highest-mode|network|Use highest wireless mode|Selects the fastest 802.11 mode the adapter reports.|low|0|
+A|ps|Get-NetAdapter -Physical -ErrorAction SilentlyContinue | ForEach-Object { try { Set-NetAdapterAdvancedProperty -Name $_.Name -RegistryKeyword '*WirelessMode' -RegistryValue 0 -ErrorAction Stop } catch {} }
+
+T|wifi-disable-device-poweroff|network|Stop Windows switching off Wi-Fi|Disables the power management option on the adapter.|low|1|
+A|ps|Get-NetAdapter -Physical -ErrorAction SilentlyContinue | ForEach-Object { try { Set-NetAdapterAdvancedProperty -Name $_.Name -RegistryKeyword 'PnPCapabilities' -RegistryValue 24 -ErrorAction Stop } catch {} }
+
+# ------------------------------------------------------------------ input
+
+T|input-disable-filter-keys|optimize|Disable Filter Keys|Stops the keyboard ignoring brief or repeated keystrokes.|low|1|
+A|reg|HKCU|Control Panel\Accessibility\Keyboard Response|Flags|126|string|126|d
+
+T|input-disable-sticky-keys|optimize|Disable Sticky Keys|Stops the Shift x5 sticky keys prompt.|low|1|
+A|reg|HKCU|Control Panel\Accessibility\StickyKeys|Flags|506|string|510|d
+
+T|input-disable-toggle-keys|optimize|Disable Toggle Keys|Stops the Caps Lock and Num Lock beeps.|low|1|
+A|reg|HKCU|Control Panel\Accessibility\ToggleKeys|Flags|58|string|62|d
+
+T|input-keyboard-repeat-fast|appearance|Fast keyboard repeat|Lowest repeat delay and highest repeat rate.|low|1|R
+A|reg|HKLM|SYSTEM\CurrentControlSet\Services\kbdclass\Parameters|KeyboardDelay|0|string|1|d
+A|reg|HKLM|SYSTEM\CurrentControlSet\Services\kbdclass\Parameters|KeyboardSpeed|31|string|31|d
+
+T|input-disable-enhance-pointer|appearance|Disable enhanced pointer precision|Removes pointer smoothing on top of acceleration.|low|1|
+A|reg|HKCU|Control Panel\Mouse|MouseSensitivity|10|string|10|d
+
+# ---------------------------------------------------------- telemetry tasks
+
+T|telemetry-disable-tasks|privacy|Disable telemetry scheduled tasks|Disables the Application Experience and CEIP task set.|low|1|
+A|ps|$names = @('Microsoft Compatibility Appraiser','ProgramDataUpdater','StartupAppTask','PcaPatchDbTask','Proxy','Consolidator','UsbCeip','XblGameSaveTask','QueueReporting'); Get-ScheduledTask -TaskPath '\Microsoft\Windows\Application Experience\','\Microsoft\Windows\Customer Experience Improvement Program\','\Microsoft\Windows\Feedback\Siuf\','\Microsoft\Windows\Windows Error Reporting\' -ErrorAction SilentlyContinue | Where-Object { $names -contains $_.TaskName -or $_.TaskPath -match 'Siuf' } | ForEach-Object { try { Disable-ScheduledTask -TaskPath $_.TaskPath -TaskName $_.TaskName -ErrorAction Stop | Out-Null } catch {} }
+
+T|telemetry-disable-autologgers|privacy|Disable AutoLogger sessions|Stops the WMI autologger traces used for telemetry.|medium|1|R
+A|reg|HKLM|SYSTEM\CurrentControlSet\Control\WMI\Autologger\AutoLogger-Diagtrack-Listener|Start|0|dword|1|d
+A|reg|HKLM|SYSTEM\CurrentControlSet\Control\WMI\Autologger\DiagLog|Start|0|dword|1|d
+A|reg|HKLM|SYSTEM\CurrentControlSet\Control\WMI\Autologger\Diagtrack-Listener|Start|0|dword|1|d
+
+T|telemetry-block-hosts|privacy|Block telemetry hosts|Adds Microsoft telemetry domains to the hosts file.|medium|0|R
+A|ps|$h = "$env:SystemRoot\System32\drivers\etc\hosts"; $domains = @('vortex.data.microsoft.com','telemetry.microsoft.com','settings-win.data.microsoft.com','watson.telemetry.microsoft.com','reports.wes.df.telemetry.microsoft.com','df.telemetry.microsoft.com'); $existing = Get-Content $h -ErrorAction SilentlyContinue; $add = foreach($d in $domains){ if($existing -notmatch [regex]::Escape($d)){ "0.0.0.0 $d" } }; if($add){ Add-Content -Path $h -Value ($add -join "`r`n") -ErrorAction SilentlyContinue }
+
+T|telemetry-disable-sleep-study|privacy|Disable sleep study|Stops Windows collecting sleep diagnostics.|low|1|
+A|reg|HKLM|SOFTWARE\Policies\Microsoft\Windows\System|DisableSleepStudy|1|dword|0|d
+
+T|telemetry-disable-energy-logging|privacy|Disable energy logging|Stops the energy estimation trace provider.|low|1|
+A|ps|powercfg /energy /trace disable 2>$null; powercfg /batteryreport disable 2>$null
+
+# -------------------------------------------------------------------- bcd
+
+T|bcd-disable-mitigations|security|Disable security mitigations|Turns off Spectre and Meltdown software mitigations. Faster, less safe.|high|0|R
+A|cmd|bcdedit /set mitigations off
+
+T|bcd-disable-iommu|hardware|Disable IOMMU|Removes IOMMU mapping from the boot path.|medium|0|R
+A|cmd|bcdedit /set iommu off
+
+T|bcd-enable-tsc-sync|hardware|Enhance TSC sync policy|Uses the enhanced timestamp counter sync policy.|medium|0|R
+A|cmd|bcdedit /set tscsyncpolicy Enhanced
+
+T|bcd-disable-nx|security|Disable DEP enforcement|Turns off data execution prevention at boot. Very unsafe.|high|0|R
+A|cmd|bcdedit /set nx AlwaysOff
+
+T|bcd-legacy-boot-menu|appearance|Enable legacy boot menu|Restores the classic text boot menu.|low|0|R
+A|cmd|bcdedit /set bootmenupolicy Legacy
+
+T|bcd-boot-timeout-3|appearance|Set boot timeout to 3 seconds|Shortens the boot manager countdown.|low|0|R
+A|cmd|bcdedit /timeout 3
+
+# ---------------------------------------------------------------- system
+
+T|sys-large-system-cache|optimize|Enable large system cache|Lets the file cache use more memory.|medium|0|R
+A|reg|HKLM|SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management|LargeSystemCache|1|dword|0|d
+
+T|sys-disable-paging-executive|optimize|Disable paging executive|Keeps kernel code in RAM instead of paging it.|medium|0|R
+A|reg|HKLM|SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management|DisablePagingExecutive|1|dword|0|d
+
+T|sys-disable-page-combining|optimize|Disable memory page combining|Stops the memory manager merging identical pages.|medium|0|
+A|ps|Disable-MMAgent -PageCombining -ErrorAction SilentlyContinue
+
+T|sys-disable-fth|optimize|Disable Fault Tolerant Heap|Stops the FTH shim from patching misbehaving apps.|medium|0|
+A|reg|HKLM|SOFTWARE\Microsoft\Windows NT\CurrentVersion\AppCompatFlags\FTH|Enabled|0|dword|1|d
+
+T|sys-disable-tdr|hardware|Disable GPU timeout detection|Stops Windows resetting a hung GPU. Can freeze the display.|high|0|R
+A|reg|HKLM|SYSTEM\CurrentControlSet\Control\GraphicsDrivers|TdrLevel|0|dword|3|d
+
+T|sys-disable-defender-realtime|security|Disable Defender real-time protection|Turns off live malware scanning. Only if you run another AV.|high|0|
+A|ps|Set-MpPreference -DisableRealtimeMonitoring $true -ErrorAction SilentlyContinue
+
+T|sys-disable-defender-scan|security|Stop Defender scheduled scan|Prevents the weekly quick scan.|medium|0|
+A|ps|Set-MpPreference -DisableScanningNetworkFiles $true -ErrorAction SilentlyContinue
+
+T|sys-service-boost|optimize|Raise service process priority|Lets services use more CPU under load.|medium|0|R
+A|reg|HKLM|SYSTEM\CurrentControlSet\Control\PriorityControl|Win32PrioritySeparation|24|dword|2|d
+
+T|sys-disable-firmware-software|optimize|Disable firmware-injected software|Stops OEM agents being installed by firmware.|medium|0|
+A|reg|HKLM|SOFTWARE\Microsoft\Windows\CurrentVersion\Device Metadata|PreventDeviceMetadataFromNetwork|1|dword|0|d
+
+T|larpt-logo-wallpaper|appearance|larptweaks wallpaper|Installs the obsidian larptweaks wallpaper at this display's native resolution. Ships 13 sizes from 1280x720 to 5120x1440, fill style, and restores your previous wallpaper on revert.|low|0|
+A|wallpaper|auto
+V|wallpaper|auto

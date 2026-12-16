@@ -1,0 +1,1818 @@
+﻿[
+    {
+        "id":  "par-paragon-win32-priority-separation",
+        "name":  "Win32PrioritySeparation (foreground quantum boost)",
+        "category":  "optimize",
+        "description":  "Paragon\u0027s headline CPU scheduling tweak. Backend symbols ApplyWin32PrioritySeparation / RevertWin32PrioritySeparation / GetWin32PrioritySeparationLiveState read and write HKLM\\SYSTEM\\CurrentControlSet\\Control\\PriorityControl\\Win32PrioritySeparation, snapshot the old DWORD and validate it against the regex (?:=|:)\\s*([0-3])\\b before applying. 0x26 gives short fixed quanta with a 3:1 foreground boost.",
+        "risk":  "medium",
+        "recommended":  false,
+        "requiresReboot":  false,
+        "requiresExplorer":  false,
+        "actions":  [
+                        {
+                            "type":  "reg",
+                            "hive":  "HKLM",
+                            "path":  "SYSTEM\\CurrentControlSet\\Control\\PriorityControl",
+                            "name":  "Win32PrioritySeparation",
+                            "value":  38,
+                            "kind":  "dword",
+                            "defaultDelete":  true
+                        }
+                    ],
+        "revert":  [
+                       {
+                           "type":  "reg",
+                           "hive":  "HKLM",
+                           "path":  "SYSTEM\\CurrentControlSet\\Control\\PriorityControl",
+                           "name":  "Win32PrioritySeparation",
+                           "value":  2,
+                           "kind":  "dword",
+                           "defaultDelete":  true
+                       }
+                   ],
+        "source":  "paragon"
+    },
+    {
+        "id":  "par-paragon-power-plan-core",
+        "name":  "Apply Paragon Core Power Plan",
+        "category":  "hardware",
+        "description":  "Lowest of Paragon\u0027s three bundled schemes (Core / Edge / Apex). The app duplicates the Balanced GUID 381b4222-f694-41f0-9685-ff5bb260df2e, renames the copy with powercfg -changename, writes hidden settings with /setacvalueindex and /setdcvalueindex, then /setactive. A backup scheme is kept and RepairPowerPlanPolicyAndRetry rebuilds the plan if Windows invalidates it.",
+        "risk":  "medium",
+        "recommended":  false,
+        "requiresReboot":  false,
+        "requiresExplorer":  false,
+        "actions":  [
+                        {
+                            "type":  "cmd",
+                            "command":  "powercfg -duplicatescheme 381b4222-f694-41f0-9685-ff5bb260df2e"
+                        },
+                        {
+                            "type":  "cmd",
+                            "command":  "powercfg -changename {new-guid} \"Paragon Core Power Plan\" \"Paragon balanced profile\""
+                        },
+                        {
+                            "type":  "cmd",
+                            "command":  "powercfg /setacvalueindex {new-guid} 54533251-82be-4824-96c1-47b60b740d00 893dee8e-2bef-41e0-89c6-b55d0929964c 20"
+                        },
+                        {
+                            "type":  "cmd",
+                            "command":  "powercfg /setactive {new-guid}"
+                        }
+                    ],
+        "revert":  [
+                       {
+                           "type":  "cmd",
+                           "command":  "powercfg -setactive 381b4222-f694-41f0-9685-ff5bb260df2e"
+                       },
+                       {
+                           "type":  "cmd",
+                           "command":  "powercfg -delete {new-guid}"
+                       }
+                   ],
+        "source":  "paragon"
+    },
+    {
+        "id":  "par-paragon-power-plan-edge",
+        "name":  "Apply Paragon Edge Power Plan",
+        "category":  "hardware",
+        "description":  "Mid tier plan built on the High Performance GUID 8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c with the hidden processor subgroup 54533251-82be-4824-96c1-47b60b740d00: minimum processor state 100 (893dee8e), core parking off (0cc5b647-c1df-4637-891a-dec35c318583 = 100), PCIe link power management off (501a4d13-42af-4429-9fd1-a8218c268e20 / ee12f906-d277-404b-b6da-e5fa1a576df5 = 0).",
+        "risk":  "medium",
+        "recommended":  false,
+        "requiresReboot":  false,
+        "requiresExplorer":  false,
+        "actions":  [
+                        {
+                            "type":  "cmd",
+                            "command":  "powercfg -duplicatescheme 8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c"
+                        },
+                        {
+                            "type":  "cmd",
+                            "command":  "powercfg -changename {new-guid} \"Paragon Edge Power Plan\" \"Paragon low latency profile\""
+                        },
+                        {
+                            "type":  "cmd",
+                            "command":  "powercfg /setacvalueindex {new-guid} 54533251-82be-4824-96c1-47b60b740d00 893dee8e-2bef-41e0-89c6-b55d0929964c 100"
+                        },
+                        {
+                            "type":  "cmd",
+                            "command":  "powercfg /setacvalueindex {new-guid} 54533251-82be-4824-96c1-47b60b740d00 0cc5b647-c1df-4637-891a-dec35c318583 100"
+                        },
+                        {
+                            "type":  "cmd",
+                            "command":  "powercfg /setacvalueindex {new-guid} 501a4d13-42af-4429-9fd1-a8218c268e20 ee12f906-d277-404b-b6da-e5fa1a576df5 0"
+                        },
+                        {
+                            "type":  "cmd",
+                            "command":  "powercfg /setactive {new-guid}"
+                        }
+                    ],
+        "revert":  [
+                       {
+                           "type":  "cmd",
+                           "command":  "powercfg -setactive 381b4222-f694-41f0-9685-ff5bb260df2e"
+                       },
+                       {
+                           "type":  "cmd",
+                           "command":  "powercfg -delete {new-guid}"
+                       }
+                   ],
+        "source":  "paragon"
+    },
+    {
+        "id":  "par-paragon-power-plan-apex",
+        "name":  "Apply Paragon Apex Power Plan",
+        "category":  "hardware",
+        "description":  "Highest tier: duplicates Ultimate Performance e9a42b02-d5df-448d-aa00-03f14749eb61 and pushes PROCTHROTTLEMIN 100, PERFINCPOL 2, PERFDECPOL 1, core parking off (CPMINCORES/CPMAXCORES), DEVICEIDLE 0 and no standby/hybrid sleep. Paragon keeps a per-plan backup and refuses to activate when the duplicate check fails.",
+        "risk":  "medium",
+        "recommended":  false,
+        "requiresReboot":  false,
+        "requiresExplorer":  false,
+        "actions":  [
+                        {
+                            "type":  "cmd",
+                            "command":  "powercfg -duplicatescheme e9a42b02-d5df-448d-aa00-03f14749eb61"
+                        },
+                        {
+                            "type":  "cmd",
+                            "command":  "powercfg -changename {new-guid} \"Paragon Apex Power Plan\" \"Paragon maximum performance profile\""
+                        },
+                        {
+                            "type":  "cmd",
+                            "command":  "powercfg /setacvalueindex {new-guid} 54533251-82be-4824-96c1-47b60b740d00 893dee8e-2bef-41e0-89c6-b55d0929964c 100"
+                        },
+                        {
+                            "type":  "cmd",
+                            "command":  "powercfg /setacvalueindex {new-guid} 54533251-82be-4824-96c1-47b60b740d00 0cc5b647-c1df-4637-891a-dec35c318583 100"
+                        },
+                        {
+                            "type":  "cmd",
+                            "command":  "powercfg /setacvalueindex {new-guid} 54533251-82be-4824-96c1-47b60b740d00 4b92b6b2-9d14-4d33-a3b2-83e8b1a2bbeb 0"
+                        },
+                        {
+                            "type":  "cmd",
+                            "command":  "powercfg /setactive {new-guid}"
+                        }
+                    ],
+        "revert":  [
+                       {
+                           "type":  "cmd",
+                           "command":  "powercfg -setactive 381b4222-f694-41f0-9685-ff5bb260df2e"
+                       },
+                       {
+                           "type":  "cmd",
+                           "command":  "powercfg -delete {new-guid}"
+                       }
+                   ],
+        "source":  "paragon"
+    },
+    {
+        "id":  "par-paragon-power-plan-repair",
+        "name":  "Repair Power Plan Policy and retry",
+        "category":  "hardware",
+        "description":  "Paragon validates its duplicated schemes (getactivescheme, list, duplicate, verify) and re-creates the plan if Windows invalidated or renamed it - the RepairPowerPlanPolicyAndRetry path also used by ApplyPowerPlanBackup. Restoredefaultschemes is the last-resort reset.",
+        "risk":  "medium",
+        "recommended":  false,
+        "requiresReboot":  false,
+        "requiresExplorer":  false,
+        "actions":  [
+                        {
+                            "type":  "cmd",
+                            "command":  "powercfg /getactivescheme"
+                        },
+                        {
+                            "type":  "cmd",
+                            "command":  "powercfg /list"
+                        },
+                        {
+                            "type":  "cmd",
+                            "command":  "powercfg -duplicatescheme e9a42b02-d5df-448d-aa00-03f14749eb61"
+                        },
+                        {
+                            "type":  "cmd",
+                            "command":  "powercfg -setactive {repaired-guid}"
+                        }
+                    ],
+        "revert":  [
+                       {
+                           "type":  "cmd",
+                           "command":  "powercfg -restoredefaultschemes"
+                       }
+                   ],
+        "source":  "paragon"
+    },
+    {
+        "id":  "par-paragon-hibernate-off",
+        "name":  "Disable Hibernation (HibernateEnabled)",
+        "category":  "hardware",
+        "description":  "Paragon stores HibernateEnabled / hibernateEnabledDefault in its sealed preference store and flips hibernation through powercfg, freeing hiberfil.sys and removing the hibernate plus fast-startup path. Part of the Apex profile.",
+        "risk":  "medium",
+        "recommended":  false,
+        "requiresReboot":  false,
+        "requiresExplorer":  false,
+        "actions":  [
+                        {
+                            "type":  "cmd",
+                            "command":  "powercfg /hibernate off"
+                        },
+                        {
+                            "type":  "reg",
+                            "hive":  "HKLM",
+                            "path":  "SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Power",
+                            "name":  "HibernateEnabled",
+                            "value":  0,
+                            "kind":  "dword",
+                            "defaultDelete":  true
+                        }
+                    ],
+        "revert":  [
+                       {
+                           "type":  "cmd",
+                           "command":  "powercfg /hibernate on"
+                       },
+                       {
+                           "type":  "reg",
+                           "hive":  "HKLM",
+                           "path":  "SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Power",
+                           "name":  "HibernateEnabled",
+                           "value":  1,
+                           "kind":  "dword",
+                           "defaultDelete":  true
+                       }
+                   ],
+        "source":  "paragon"
+    },
+    {
+        "id":  "par-paragon-defender-rtp",
+        "name":  "Disable Defender Real-Time Protection",
+        "category":  "security",
+        "description":  "Backend binding SetDefenderRealTimeProtection with GetDefenderStartupEvidence: toggles real-time monitoring through Set-MpPreference, records startup evidence and re-applies after reboot when the service restarts. Uses the TrustedInstaller retry path when the policy write is denied.",
+        "risk":  "high",
+        "recommended":  false,
+        "requiresReboot":  true,
+        "requiresExplorer":  false,
+        "actions":  [
+                        {
+                            "type":  "cmd",
+                            "command":  "powershell -NoProfile -ExecutionPolicy Bypass -Command \"Set-MpPreference -DisableRealtimeMonitoring $true\""
+                        },
+                        {
+                            "type":  "reg",
+                            "hive":  "HKLM",
+                            "path":  "SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Real-Time Protection",
+                            "name":  "DisableRealtimeMonitoring",
+                            "value":  1,
+                            "kind":  "dword",
+                            "defaultDelete":  true
+                        }
+                    ],
+        "revert":  [
+                       {
+                           "type":  "cmd",
+                           "command":  "powershell -NoProfile -ExecutionPolicy Bypass -Command \"Set-MpPreference -DisableRealtimeMonitoring $false\""
+                       },
+                       {
+                           "type":  "reg",
+                           "hive":  "HKLM",
+                           "path":  null,
+                           "name":  "DisableRealtimeMonitoring",
+                           "delete":  true
+                       }
+                   ],
+        "source":  "paragon"
+    },
+    {
+        "id":  "par-paragon-mitigation-options",
+        "name":  "CPU Mitigation Options (MitigationOptions)",
+        "category":  "optimize",
+        "description":  "Writes the MitigationOptions bitmask under HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management, the same mechanism ToX uses for Spectre/Meltdown disable. Paragon snapshots the existing binary value (REG_BINARY, printed as \u0027Set %s = [%d bytes]\u0027) and restores it byte-for-byte on revert.",
+        "risk":  "high",
+        "recommended":  false,
+        "requiresReboot":  false,
+        "requiresExplorer":  false,
+        "actions":  [
+                        {
+                            "type":  "reg",
+                            "hive":  "HKLM",
+                            "path":  "SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management",
+                            "name":  "MitigationOptions",
+                            "value":  "0000000000000000000000000000000000000000000000000000000000000000",
+                            "kind":  "binary",
+                            "defaultDelete":  true
+                        }
+                    ],
+        "revert":  [
+                       {
+                           "type":  "reg",
+                           "hive":  "HKLM",
+                           "path":  null,
+                           "name":  "MitigationOptions",
+                           "delete":  true
+                       }
+                   ],
+        "source":  "paragon"
+    },
+    {
+        "id":  "par-paragon-service-subgroups",
+        "name":  "Service Subgroup Optimization (applyServiceSubgroupChange)",
+        "category":  "services",
+        "description":  "Paragon\u0027s services catalog is built from subgroups (server.ServiceSubgroup, duplicate_service_group_id, service_qualified_source) and applies them as one transaction: each service is stopped and set to demand/disabled, per-service snapshots are recorded, and ApplyLegacyServiceSubgroupDefaults / ApplyServiceSubgroupChange can roll the whole group back. Service state is then attested by GetServiceMonitoringStatus so re...",
+        "risk":  "medium",
+        "recommended":  false,
+        "requiresReboot":  false,
+        "requiresExplorer":  false,
+        "actions":  [
+                        {
+                            "type":  "cmd",
+                            "command":  "powershell -NoProfile -ExecutionPolicy Bypass -Command \"foreach ($s in @(\u003csubgroup services\u003e)) { sc.exe config $s start= disabled; sc.exe stop $s }\""
+                        }
+                    ],
+        "revert":  [
+                       {
+                           "type":  "cmd",
+                           "command":  "powershell -NoProfile -ExecutionPolicy Bypass -Command \"foreach ($s in @(\u003csubgroup services\u003e)) { sc.exe config $s start= demand; sc.exe start $s }\""
+                       }
+                   ],
+        "source":  "paragon"
+    },
+    {
+        "id":  "par-paragon-service-attestation",
+        "name":  "Service State Attestation (elite-service-attestation)",
+        "category":  "services",
+        "description":  "GetServiceMonitoringStatus plus the elite-service-attestation and legacy-service-authority checks: Paragon periodically re-reads the services it disabled, detects Windows Update or Store repairs that flipped them back, and surfaces a re-apply prompt instead of silently drifting.",
+        "risk":  "medium",
+        "recommended":  false,
+        "requiresReboot":  false,
+        "requiresExplorer":  false,
+        "actions":  [
+                        {
+                            "type":  "cmd",
+                            "command":  "sc query \u003cservice\u003e"
+                        },
+                        {
+                            "type":  "cmd",
+                            "command":  "wevtutil el"
+                        }
+                    ],
+        "revert":  [
+
+                   ],
+        "source":  "paragon"
+    },
+    {
+        "id":  "par-paragon-registry-transaction",
+        "name":  "Registry Transaction Engine (registry_kv_merge / kv_delete / value_delete)",
+        "category":  "optimize",
+        "description":  "Every tweak is executed through named registry operations - registry_kv_merge, registry_kv_delete, registry_value_delete, registry_search_set, local_gpo_registry - with the write-ahead receipt logged in the Go backend and printed as \u0027Set %s = %d (DWORD)\u0027 / \u0027(QWORD)\u0027 / \u0027[%d bytes]\u0027. Failed writes are retried elevated, then through the TrustedInstaller service for HKLM targets.",
+        "risk":  "medium",
+        "recommended":  false,
+        "requiresReboot":  false,
+        "requiresExplorer":  false,
+        "actions":  [
+                        {
+                            "type":  "cmd",
+                            "command":  "reg export \"\u003ckey_path\u003e\" \"%APPDATA%\\ParagonTweaks\\receipt-\u003ctweak_id\u003e.reg\" /y"
+                        },
+                        {
+                            "type":  "cmd",
+                            "command":  "reg add \"\u003ckey_path\u003e\" /v \u003cvalue\u003e /t \u003creg_type\u003e /d \u003cdata\u003e /f"
+                        }
+                    ],
+        "revert":  [
+                       {
+                           "type":  "cmd",
+                           "command":  "reg import \"%APPDATA%\\ParagonTweaks\\receipt-\u003ctweak_id\u003e.reg\""
+                       }
+                   ],
+        "source":  "paragon"
+    },
+    {
+        "id":  "par-paragon-trustedinstaller-escalation",
+        "name":  "TrustedInstaller Escalation for protected HKLM keys",
+        "category":  "security",
+        "description":  "When a registry write is denied Paragon retries with SeTakeOwnership, then routes the mutation through the TrustedInstaller service and logs \u0027trustedinstaller restore returned no result\u0027. Errors like \u0027resolve it to an explicit HKU or HKLM target before TrustedInstaller retry\u0027 come from this path.",
+        "risk":  "medium",
+        "recommended":  false,
+        "requiresReboot":  false,
+        "requiresExplorer":  false,
+        "actions":  [
+                        {
+                            "type":  "service",
+                            "name":  "TrustedInstaller",
+                            "startup":  "Manual",
+                            "stop":  false
+                        },
+                        {
+                            "type":  "cmd",
+                            "command":  "sc start TrustedInstaller"
+                        }
+                    ],
+        "revert":  [
+                       {
+                           "type":  "service",
+                           "name":  "TrustedInstaller",
+                           "startup":  "Manual",
+                           "stop":  false
+                       }
+                   ],
+        "source":  "paragon"
+    },
+    {
+        "id":  "par-paragon-snapshot-rollback",
+        "name":  "Snapshot and Rollback Engine (CommandSnapshot / RestoreResult)",
+        "category":  "optimize",
+        "description":  "Before any mutation Paragon records a CommandSnapshot with key_path, reg_type, old value and utc_time. RestoreResult and RevertTweakFromSnapshot undo a single tweak or the whole batch; a tweak whose live state no longer matches the snapshot raises \u0027compatibility action required\u0027 and offers rollback_execute.",
+        "risk":  "low",
+        "recommended":  false,
+        "requiresReboot":  false,
+        "requiresExplorer":  false,
+        "actions":  [
+                        {
+                            "type":  "cmd",
+                            "command":  "reg export \"\u003ckey_path\u003e\" \"%APPDATA%\\ParagonTweaks\\snapshot-\u003ctweak_id\u003e.reg\" /y"
+                        }
+                    ],
+        "revert":  [
+                       {
+                           "type":  "cmd",
+                           "command":  "reg import \"%APPDATA%\\ParagonTweaks\\snapshot-\u003ctweak_id\u003e.reg\""
+                       }
+                   ],
+        "source":  "paragon"
+    },
+    {
+        "id":  "par-paragon-restore-point",
+        "name":  "Create Restore Point before a tweak batch",
+        "category":  "optimize",
+        "description":  "checkpoint / rollback_execute creates a System Restore checkpoint before critical tweaks. The app checks SystemRestorePointCreationFrequency and disables the once-per-24h throttle first so the point always lands.",
+        "risk":  "low",
+        "recommended":  false,
+        "requiresReboot":  false,
+        "requiresExplorer":  false,
+        "actions":  [
+                        {
+                            "type":  "reg",
+                            "hive":  "HKLM",
+                            "path":  "SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\SystemRestore",
+                            "name":  "SystemRestorePointCreationFrequency",
+                            "value":  0,
+                            "kind":  "dword",
+                            "defaultDelete":  true
+                        },
+                        {
+                            "type":  "cmd",
+                            "command":  "powershell -NoProfile -Command \"Checkpoint-Computer -Description \u0027Paragon Tweaks\u0027 -RestorePointType MODIFY_SETTINGS\""
+                        }
+                    ],
+        "revert":  [
+
+                   ],
+        "source":  "paragon"
+    },
+    {
+        "id":  "par-paragon-gpu-hags",
+        "name":  "Hardware-Accelerated GPU Scheduling (gpu-hags)",
+        "category":  "hardware",
+        "description":  "Catalog id gpu-hags with the variants gpu-hags-off and gpu-hags-off-more. Sets GraphicsDrivers\\HwSchMode=2 and requires a reboot; the revert path restores the previous mode. State is validated through SetHardwareAcceleration.",
+        "risk":  "medium",
+        "recommended":  false,
+        "requiresReboot":  true,
+        "requiresExplorer":  false,
+        "actions":  [
+                        {
+                            "type":  "reg",
+                            "hive":  "HKLM",
+                            "path":  "SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers",
+                            "name":  "HwSchMode",
+                            "value":  2,
+                            "kind":  "dword",
+                            "defaultDelete":  true
+                        }
+                    ],
+        "revert":  [
+                       {
+                           "type":  "reg",
+                           "hive":  "HKLM",
+                           "path":  "SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers",
+                           "name":  "HwSchMode",
+                           "value":  1,
+                           "kind":  "dword",
+                           "defaultDelete":  true
+                       }
+                   ],
+        "source":  "paragon"
+    },
+    {
+        "id":  "par-paragon-nvidia-driver-catalog",
+        "name":  "NVIDIA Driver Tuning (remote /api/ptu/nv-driver)",
+        "category":  "hardware",
+        "description":  "Remote catalog applied to each display-class instance under {4d36e968-e325-11ce-bfc1-08002be10318}. Paragon enumerates GPU instances from DriverDesc and the nvlddmkm service Enum key, snapshots every value, and re-applies after a driver update (elite-driver-reapply, GetOptimizationDriverCatalogs, ImportNvidiaProfileFromXML).",
+        "risk":  "medium",
+        "recommended":  false,
+        "requiresReboot":  true,
+        "requiresExplorer":  false,
+        "actions":  [
+                        {
+                            "type":  "cmd",
+                            "command":  "for /f \"tokens=*\" %c in (\u0027reg query \"HKLM\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\" /f \"NVIDIA\" /t REG_SZ /s ^| findstr /i \"HKEY_\"\u0027) do reg add \"%c\" /v \u003cvalue\u003e /t REG_DWORD /d \u003cdata\u003e /f"
+                        }
+                    ],
+        "revert":  [
+                       {
+                           "type":  "reg",
+                           "hive":  "HKLM",
+                           "path":  null,
+                           "name":  "\u003cvalue\u003e",
+                           "delete":  true
+                       }
+                   ],
+        "source":  "paragon"
+    },
+    {
+        "id":  "par-paragon-nvidia-profile-import",
+        "name":  "NVIDIA Profile Import (NVAPI DRS / ImportNvidiaProfileFromXML)",
+        "category":  "hardware",
+        "description":  "Loads NvAPI64/NvAPI32 in-process and writes DRS profile settings - power management mode, low latency mode, texture filtering quality, V-Sync, shader cache - exported as an NVIDIA profile XML. ImportNvidiaProfileFromXML and FetchNvidiaProfile move the profile in and out without touching the driver store.",
+        "risk":  "medium",
+        "recommended":  false,
+        "requiresReboot":  true,
+        "requiresExplorer":  false,
+        "actions":  [
+                        {
+                            "type":  "cmd",
+                            "command":  "powershell -NoProfile -Command \"\u0026 \u0027nvidiaProfileInspector.exe\u0027 -silentImport \u0027paragon-profile.nip\u0027\""
+                        }
+                    ],
+        "revert":  [
+                       {
+                           "type":  "cmd",
+                           "command":  "powershell -NoProfile -Command \"\u0026 \u0027nvidiaProfileInspector.exe\u0027 -silentImport \u0027default-profile.nip\u0027\""
+                       }
+                   ],
+        "source":  "paragon"
+    },
+    {
+        "id":  "par-paragon-amd-driver-catalog",
+        "name":  "AMD Driver Class Tuning (amd_driver_class_tuning)",
+        "category":  "hardware",
+        "description":  "Remote catalog applied through the amd_driver_class_tuning transaction to the Radeon display class keys: ULPS, clock gating, ASPM and Radeon Boost style power features, each snapshotted per value with a re-apply contract for driver updates.",
+        "risk":  "medium",
+        "recommended":  false,
+        "requiresReboot":  true,
+        "requiresExplorer":  false,
+        "actions":  [
+                        {
+                            "type":  "reg",
+                            "hive":  "HKLM",
+                            "path":  "SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\\u003cinstance\u003e",
+                            "name":  "\u003cvalue\u003e",
+                            "value":  "\u003cdata\u003e",
+                            "kind":  "dword",
+                            "defaultDelete":  true
+                        }
+                    ],
+        "revert":  [
+                       {
+                           "type":  "reg",
+                           "hive":  "HKLM",
+                           "path":  null,
+                           "name":  "\u003cvalue\u003e",
+                           "delete":  true
+                       }
+                   ],
+        "source":  "paragon"
+    },
+    {
+        "id":  "par-paragon-gpu-device-inventory",
+        "name":  "Device Inventory (LibreHardwareMonitor + NVML gating)",
+        "category":  "hardware",
+        "description":  "Builds the hardware evidence used to gate hardware-specific tweaks: CPUName, AMDName, gpuManufacturers, pciSubSystemIds, NVML clocks/fan data and device_instance with partial_verified. This is why Paragon only shows NVIDIA/AMD tweaks on matching hardware and can detect a driver reinstall.",
+        "risk":  "medium",
+        "recommended":  false,
+        "requiresReboot":  true,
+        "requiresExplorer":  false,
+        "actions":  [
+                        {
+                            "type":  "cmd",
+                            "command":  "powershell -NoProfile -Command \"Get-CimInstance Win32_VideoController | Select-Object Name,DriverVersion,PnPDeviceID\""
+                        },
+                        {
+                            "type":  "cmd",
+                            "command":  "msinfo32 /report \"%TEMP%\\ptu-msinfo.txt\""
+                        }
+                    ],
+        "revert":  [
+
+                   ],
+        "source":  "paragon"
+    },
+    {
+        "id":  "par-paragon-bios-automation",
+        "name":  "BIOS Automation over PawnIO (AMIFLDRV / MSI HII)",
+        "category":  "optimize",
+        "description":  "ApplyBIOS / ExportBIOS drive firmware settings through PawnIO (amifldrv64.sys, installPawnIOAuthorized, SuppressPawnIOAutomaticPrompt) and MSI HII exports: ReBAR, C-States, XMP/EXPO, SVM, IOMMU, above-4G decoding. Exports BIOSSettings.txt and fails safely with HII_DATA_MISSING / DETECTION_FAILED when the platform is unsupported.",
+        "risk":  "high",
+        "recommended":  false,
+        "requiresReboot":  false,
+        "requiresExplorer":  false,
+        "actions":  [
+                        {
+                            "type":  "cmd",
+                            "command":  "powershell -NoProfile -Command \"Start-Process \u0027PawnIO_setup.exe\u0027 -ArgumentList \u0027-silent\u0027 -Wait\""
+                        },
+                        {
+                            "type":  "cmd",
+                            "command":  "powershell -NoProfile -Command \"Invoke-PawnIO -Module \u0027AMIFLDRV\u0027 -Write \u003cbios-setting-id\u003e \u003cvalue\u003e\""
+                        }
+                    ],
+        "revert":  [
+                       {
+                           "type":  "cmd",
+                           "command":  "powershell -NoProfile -Command \"Invoke-PawnIO -Module \u0027AMIFLDRV\u0027 -Write \u003cbios-setting-id\u003e \u003coriginal\u003e\""
+                       }
+                   ],
+        "source":  "paragon"
+    },
+    {
+        "id":  "par-paragon-ascension-helper",
+        "name":  "Ascension Helper integration (ptu_ascension_helper.exe)",
+        "category":  "services",
+        "description":  "The bundled ptu_ascension_helper.exe provides the service-adaptation layer: ascension-service-adaptive, startup recovery (RetryAscensionStartupRecovery), RemoveAscensionCloseApp and the elite-service authority refresh. It is what re-applies protected service states after a reboot without the main UI running.",
+        "risk":  "medium",
+        "recommended":  false,
+        "requiresReboot":  true,
+        "requiresExplorer":  false,
+        "actions":  [
+                        {
+                            "type":  "cmd",
+                            "command":  "Start-Process \"C:\\Program Files\\Paragon Tweaking Utility\\Paragon Tweaking Utility\\ptu_ascension_helper.exe\" -ArgumentList \"--apply\" -Wait"
+                        }
+                    ],
+        "revert":  [
+                       {
+                           "type":  "cmd",
+                           "command":  "Start-Process \"C:\\Program Files\\Paragon Tweaking Utility\\Paragon Tweaking Utility\\ptu_ascension_helper.exe\" -ArgumentList \"--revert\" -Wait"
+                       }
+                   ],
+        "source":  "paragon"
+    },
+    {
+        "id":  "par-paragon-app-optimizations",
+        "name":  "App Optimizations (background apps and startup entries)",
+        "category":  "debloat",
+        "description":  "FetchAppOptimizations + ApplyAppOptimization with protected live-state verification. Disables background execution and startup entries per app, writes an app-optimization ON/OFF receipt (app-optimization OFF write-ahead receipt), and can converge individual apps off or back on (app-optimization-converge-off).",
+        "risk":  "low",
+        "recommended":  false,
+        "requiresReboot":  false,
+        "requiresExplorer":  false,
+        "actions":  [
+                        {
+                            "type":  "reg",
+                            "hive":  "HKCU",
+                            "path":  "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\BackgroundAccessApplications",
+                            "name":  "GlobalUserDisabled",
+                            "value":  1,
+                            "kind":  "dword",
+                            "defaultDelete":  true
+                        },
+                        {
+                            "type":  "reg",
+                            "hive":  "HKCU",
+                            "path":  "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\StartupApproved\\StartupFolder",
+                            "name":  "\u003centry\u003e",
+                            "value":  "030000000000000000000000",
+                            "kind":  "binary",
+                            "defaultDelete":  true
+                        }
+                    ],
+        "revert":  [
+                       {
+                           "type":  "reg",
+                           "hive":  "HKCU",
+                           "path":  "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\StartupApproved\\StartupFolder",
+                           "name":  "\u003centry\u003e",
+                           "value":  "020000000000000000000000",
+                           "kind":  "binary",
+                           "defaultDelete":  true
+                       }
+                   ],
+        "source":  "paragon"
+    },
+    {
+        "id":  "par-paragon-auto-debloat",
+        "name":  "Auto-Debloat v2 (Appx packages)",
+        "category":  "debloat",
+        "description":  "Fetched from /api/auto-debloat/v2 with AppxPackageInfo entries (PackageFamilyName, PublisherDisplayName). Removes installed and provisioned packages, records what was removed, and can re-register the manifest from the WindowsApps folder on revert.",
+        "risk":  "medium",
+        "recommended":  false,
+        "requiresReboot":  false,
+        "requiresExplorer":  false,
+        "actions":  [
+                        {
+                            "type":  "cmd",
+                            "command":  "powershell -NoProfile -ExecutionPolicy Bypass -Command \"Get-AppxPackage -AllUsers \u003cpattern\u003e | Remove-AppxPackage -AllUsers\""
+                        },
+                        {
+                            "type":  "cmd",
+                            "command":  "powershell -NoProfile -ExecutionPolicy Bypass -Command \"Get-AppxProvisionedPackage -Online | Where-Object DisplayName -like \u003cpattern\u003e | Remove-AppxProvisionedPackage -Online\""
+                        }
+                    ],
+        "revert":  [
+                       {
+                           "type":  "cmd",
+                           "command":  "powershell -NoProfile -Command \"Add-AppxPackage -Register \u0027C:\\Program Files\\WindowsApps\\\u003cpkg\u003e\\AppxManifest.xml\u0027 -DisableDevelopmentMode\""
+                       }
+                   ],
+        "source":  "paragon"
+    },
+    {
+        "id":  "par-paragon-edge-startup-boost",
+        "name":  "Disable Edge Startup Boost and Background Mode",
+        "category":  "debloat",
+        "description":  "Paragon reads StartupBoostEnabled and BackgroundModeEnabled from the Edge policy tree (SOFTWARE\\Microsoft\\Edge) and disables both so Edge stops preloading itself and running in the background after the window closes.",
+        "risk":  "low",
+        "recommended":  false,
+        "requiresReboot":  false,
+        "requiresExplorer":  false,
+        "actions":  [
+                        {
+                            "type":  "reg",
+                            "hive":  "HKLM",
+                            "path":  "SOFTWARE\\Policies\\Microsoft\\Edge",
+                            "name":  "StartupBoostEnabled",
+                            "value":  0,
+                            "kind":  "dword",
+                            "defaultDelete":  true
+                        },
+                        {
+                            "type":  "reg",
+                            "hive":  "HKLM",
+                            "path":  "SOFTWARE\\Policies\\Microsoft\\Edge",
+                            "name":  "BackgroundModeEnabled",
+                            "value":  0,
+                            "kind":  "dword",
+                            "defaultDelete":  true
+                        }
+                    ],
+        "revert":  [
+                       {
+                           "type":  "reg",
+                           "hive":  "HKLM",
+                           "path":  null,
+                           "name":  "StartupBoostEnabled",
+                           "delete":  true
+                       },
+                       {
+                           "type":  "reg",
+                           "hive":  "HKLM",
+                           "path":  null,
+                           "name":  "BackgroundModeEnabled",
+                           "delete":  true
+                       }
+                   ],
+        "source":  "paragon"
+    },
+    {
+        "id":  "par-paragon-network-optimize",
+        "name":  "Network Optimization (/api/optimize/network/config)",
+        "category":  "network",
+        "description":  "Remote-delivered network profile: TCP global parameters, NIC power saving, interrupt moderation and RSS queues. Paragon separates \u0027discard\u0027 (fire-and-forget, not revertable) from snapshotted values, so only the latter come back on revert.",
+        "risk":  "low",
+        "recommended":  false,
+        "requiresReboot":  false,
+        "requiresExplorer":  false,
+        "actions":  [
+                        {
+                            "type":  "cmd",
+                            "command":  "netsh int tcp set global autotuninglevel=normal"
+                        },
+                        {
+                            "type":  "cmd",
+                            "command":  "netsh int tcp set global rss=enabled"
+                        },
+                        {
+                            "type":  "cmd",
+                            "command":  "netsh int tcp set global rsc=enabled"
+                        },
+                        {
+                            "type":  "cmd",
+                            "command":  "netsh int tcp set global ecncapability=disabled"
+                        },
+                        {
+                            "type":  "cmd",
+                            "command":  "netsh int tcp set global timestamps=disabled"
+                        }
+                    ],
+        "revert":  [
+                       {
+                           "type":  "cmd",
+                           "command":  "netsh int tcp set global autotuninglevel=normal"
+                       },
+                       {
+                           "type":  "cmd",
+                           "command":  "netsh int tcp set global rss=default"
+                       },
+                       {
+                           "type":  "cmd",
+                           "command":  "netsh int tcp set global rsc=default"
+                       },
+                       {
+                           "type":  "cmd",
+                           "command":  "netsh int tcp set global ecncapability=default"
+                       },
+                       {
+                           "type":  "cmd",
+                           "command":  "netsh int tcp set global timestamps=default"
+                       }
+                   ],
+        "source":  "paragon"
+    },
+    {
+        "id":  "par-paragon-usbflags",
+        "name":  "USB Selective Suspend flags (Control\\usbflags)",
+        "category":  "hardware",
+        "description":  "Touches HKLM\\SYSTEM\\CurrentControlSet\\Control\\usbflags, the per-device OS descriptor overrides Windows uses for selective suspend, alongside the GENERIC_USB_HUB / EnhancedPowerManagementEnabled device keys.",
+        "risk":  "low",
+        "recommended":  false,
+        "requiresReboot":  false,
+        "requiresExplorer":  false,
+        "actions":  [
+                        {
+                            "type":  "reg",
+                            "hive":  "HKLM",
+                            "path":  "SYSTEM\\CurrentControlSet\\Control\\usbflags",
+                            "name":  "DisableSelectiveSuspend",
+                            "value":  1,
+                            "kind":  "dword",
+                            "defaultDelete":  true
+                        }
+                    ],
+        "revert":  [
+                       {
+                           "type":  "reg",
+                           "hive":  "HKLM",
+                           "path":  null,
+                           "name":  "DisableSelectiveSuspend",
+                           "delete":  true
+                       }
+                   ],
+        "source":  "paragon"
+    },
+    {
+        "id":  "par-paragon-device-idle",
+        "name":  "Disable Device Idle (DEVICEIDLE power setting)",
+        "category":  "hardware",
+        "description":  "Part of the Apex plan: the hidden DEVICEIDLE subgroup setting is zeroed for AC and DC so storage and PCIe devices no longer drop into low-power states during play.",
+        "risk":  "low",
+        "recommended":  false,
+        "requiresReboot":  false,
+        "requiresExplorer":  false,
+        "actions":  [
+                        {
+                            "type":  "cmd",
+                            "command":  "powercfg /setacvalueindex scheme_current 54533251-82be-4824-96c1-47b60b740d00 4b92b6b2-9d14-4d33-a3b2-83e8b1a2bbeb 0"
+                        },
+                        {
+                            "type":  "cmd",
+                            "command":  "powercfg /setdcvalueindex scheme_current 54533251-82be-4824-96c1-47b60b740d00 4b92b6b2-9d14-4d33-a3b2-83e8b1a2bbeb 0"
+                        },
+                        {
+                            "type":  "cmd",
+                            "command":  "powercfg /setactive scheme_current"
+                        }
+                    ],
+        "revert":  [
+                       {
+                           "type":  "cmd",
+                           "command":  "powercfg /setacvalueindex scheme_current 54533251-82be-4824-96c1-47b60b740d00 4b92b6b2-9d14-4d33-a3b2-83e8b1a2bbeb 1"
+                       },
+                       {
+                           "type":  "cmd",
+                           "command":  "powercfg /setdcvalueindex scheme_current 54533251-82be-4824-96c1-47b60b740d00 4b92b6b2-9d14-4d33-a3b2-83e8b1a2bbeb 1"
+                       }
+                   ],
+        "source":  "paragon"
+    },
+    {
+        "id":  "par-paragon-core-parking",
+        "name":  "Disable CPU Core Parking (CPMINCORES / CPMAXCORES)",
+        "category":  "optimize",
+        "description":  "Writes CPMINCORES and CPMAXCORES to 100 so every logical core stays unparked, and sets the core-parking concurrency headroom so the scheduler never idles cores while a game thread is runnable.",
+        "risk":  "low",
+        "recommended":  false,
+        "requiresReboot":  false,
+        "requiresExplorer":  false,
+        "actions":  [
+                        {
+                            "type":  "cmd",
+                            "command":  "powercfg /setacvalueindex scheme_current 54533251-82be-4824-96c1-47b60b740d00 0cc5b647-c1df-4637-891a-dec35c318583 100"
+                        },
+                        {
+                            "type":  "cmd",
+                            "command":  "powercfg /setacvalueindex scheme_current 54533251-82be-4824-96c1-47b60b740d00 ea062031-0e34-4ff1-9b6d-eb1059334028 100"
+                        },
+                        {
+                            "type":  "cmd",
+                            "command":  "powercfg /setactive scheme_current"
+                        }
+                    ],
+        "revert":  [
+                       {
+                           "type":  "cmd",
+                           "command":  "powercfg /setacvalueindex scheme_current 54533251-82be-4824-96c1-47b60b740d00 0cc5b647-c1df-4637-891a-dec35c318583 10"
+                       },
+                       {
+                           "type":  "cmd",
+                           "command":  "powercfg /setactive scheme_current"
+                       }
+                   ],
+        "source":  "paragon"
+    },
+    {
+        "id":  "par-paragon-mouse-accel",
+        "name":  "Disable Mouse Acceleration (bDisableMouseAcceleration)",
+        "category":  "optimize",
+        "description":  "Input profile flag bDisableMouseAcceleration written into supported games plus the Windows pointer curve: MouseSpeed/MouseThreshold1/MouseThreshold2 zeroed for 1:1 raw input.",
+        "risk":  "low",
+        "recommended":  false,
+        "requiresReboot":  false,
+        "requiresExplorer":  false,
+        "actions":  [
+                        {
+                            "type":  "reg",
+                            "hive":  "HKCU",
+                            "path":  "Control Panel\\Mouse",
+                            "name":  "MouseSpeed",
+                            "value":  "0",
+                            "kind":  "string",
+                            "defaultDelete":  true
+                        },
+                        {
+                            "type":  "reg",
+                            "hive":  "HKCU",
+                            "path":  "Control Panel\\Mouse",
+                            "name":  "MouseThreshold1",
+                            "value":  "0",
+                            "kind":  "string",
+                            "defaultDelete":  true
+                        },
+                        {
+                            "type":  "reg",
+                            "hive":  "HKCU",
+                            "path":  "Control Panel\\Mouse",
+                            "name":  "MouseThreshold2",
+                            "value":  "0",
+                            "kind":  "string",
+                            "defaultDelete":  true
+                        }
+                    ],
+        "revert":  [
+                       {
+                           "type":  "reg",
+                           "hive":  "HKCU",
+                           "path":  "Control Panel\\Mouse",
+                           "name":  "MouseSpeed",
+                           "value":  "1",
+                           "kind":  "string",
+                           "defaultDelete":  true
+                       },
+                       {
+                           "type":  "reg",
+                           "hive":  "HKCU",
+                           "path":  "Control Panel\\Mouse",
+                           "name":  "MouseThreshold1",
+                           "value":  "6",
+                           "kind":  "string",
+                           "defaultDelete":  true
+                       },
+                       {
+                           "type":  "reg",
+                           "hive":  "HKCU",
+                           "path":  "Control Panel\\Mouse",
+                           "name":  "MouseThreshold2",
+                           "value":  "10",
+                           "kind":  "string",
+                           "defaultDelete":  true
+                       }
+                   ],
+        "source":  "paragon"
+    },
+    {
+        "id":  "par-paragon-accessibility-hotkeys",
+        "name":  "Disable Sticky/Filter/Toggle Keys Hotkeys",
+        "category":  "optimize",
+        "description":  "StickyKeysHotkey / ToggleKeysHotkey / FilterKeysHotkey flags: disables the Shift x5 and Num-Lock-hold shortcuts that freeze input in the middle of a match.",
+        "risk":  "low",
+        "recommended":  false,
+        "requiresReboot":  false,
+        "requiresExplorer":  false,
+        "actions":  [
+                        {
+                            "type":  "reg",
+                            "hive":  "HKCU",
+                            "path":  "Control Panel\\Accessibility\\StickyKeys",
+                            "name":  "Flags",
+                            "value":  "506",
+                            "kind":  "string",
+                            "defaultDelete":  true
+                        },
+                        {
+                            "type":  "reg",
+                            "hive":  "HKCU",
+                            "path":  "Control Panel\\Accessibility\\ToggleKeys",
+                            "name":  "Flags",
+                            "value":  "62",
+                            "kind":  "string",
+                            "defaultDelete":  true
+                        },
+                        {
+                            "type":  "reg",
+                            "hive":  "HKCU",
+                            "path":  "Control Panel\\Accessibility\\Keyboard Response",
+                            "name":  "Flags",
+                            "value":  "122",
+                            "kind":  "string",
+                            "defaultDelete":  true
+                        }
+                    ],
+        "revert":  [
+                       {
+                           "type":  "reg",
+                           "hive":  "HKCU",
+                           "path":  "Control Panel\\Accessibility\\StickyKeys",
+                           "name":  "Flags",
+                           "value":  "510",
+                           "kind":  "string",
+                           "defaultDelete":  true
+                       },
+                       {
+                           "type":  "reg",
+                           "hive":  "HKCU",
+                           "path":  "Control Panel\\Accessibility\\ToggleKeys",
+                           "name":  "Flags",
+                           "value":  "62",
+                           "kind":  "string",
+                           "defaultDelete":  true
+                       },
+                       {
+                           "type":  "reg",
+                           "hive":  "HKCU",
+                           "path":  "Control Panel\\Accessibility\\Keyboard Response",
+                           "name":  "Flags",
+                           "value":  "126",
+                           "kind":  "string",
+                           "defaultDelete":  true
+                       }
+                   ],
+        "source":  "paragon"
+    },
+    {
+        "id":  "par-paragon-high-dpi-layer",
+        "name":  "High DPI Compatibility Override (HIGHDPIAWARE)",
+        "category":  "appearance",
+        "description":  "Writes the HIGHDPIAWARE compatibility layer for the game executable so the renderer is not bitmap-scaled by the desktop compositor.",
+        "risk":  "low",
+        "recommended":  false,
+        "requiresReboot":  false,
+        "requiresExplorer":  false,
+        "actions":  [
+                        {
+                            "type":  "reg",
+                            "hive":  "HKCU",
+                            "path":  "SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\AppCompatFlags\\Layers",
+                            "name":  "\u003cgame.exe\u003e",
+                            "value":  "~ HIGHDPIAWARE",
+                            "kind":  "string",
+                            "defaultDelete":  true
+                        }
+                    ],
+        "revert":  [
+                       {
+                           "type":  "reg",
+                           "hive":  "HKCU",
+                           "path":  null,
+                           "name":  "\u003cgame.exe\u003e",
+                           "delete":  true
+                       }
+                   ],
+        "source":  "paragon"
+    },
+    {
+        "id":  "par-paragon-fullscreen-optimizations",
+        "name":  "Disable Fullscreen Optimizations (per game)",
+        "category":  "gaming",
+        "description":  "Adds DISABLEDXMAXIMIZEDWINDOWEDMODE to the compatibility layers of the game exe so the exclusive-fullscreen path is used instead of the DWM borderless flip model.",
+        "risk":  "low",
+        "recommended":  false,
+        "requiresReboot":  false,
+        "requiresExplorer":  true,
+        "actions":  [
+                        {
+                            "type":  "reg",
+                            "hive":  "HKCU",
+                            "path":  "SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\AppCompatFlags\\Layers",
+                            "name":  "\u003cgame.exe\u003e",
+                            "value":  "~ DISABLEDXMAXIMIZEDWINDOWEDMODE",
+                            "kind":  "string",
+                            "defaultDelete":  true
+                        }
+                    ],
+        "revert":  [
+                       {
+                           "type":  "reg",
+                           "hive":  "HKCU",
+                           "path":  null,
+                           "name":  "\u003cgame.exe\u003e",
+                           "delete":  true
+                       }
+                   ],
+        "source":  "paragon"
+    },
+    {
+        "id":  "par-paragon-theme-personalize",
+        "name":  "Personalisation / transparency toggle (Themes\\Personalize)",
+        "category":  "appearance",
+        "description":  "Reads and writes HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize (AppsUseLightTheme / SystemUsesLightTheme / EnableTransparency) - the only absolute HKCU path baked into the binary.",
+        "risk":  "low",
+        "recommended":  false,
+        "requiresReboot":  false,
+        "requiresExplorer":  false,
+        "actions":  [
+                        {
+                            "type":  "reg",
+                            "hive":  "HKCU",
+                            "path":  "Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize",
+                            "name":  "EnableTransparency",
+                            "value":  0,
+                            "kind":  "dword",
+                            "defaultDelete":  true
+                        }
+                    ],
+        "revert":  [
+                       {
+                           "type":  "reg",
+                           "hive":  "HKCU",
+                           "path":  "Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize",
+                           "name":  "EnableTransparency",
+                           "value":  1,
+                           "kind":  "dword",
+                           "defaultDelete":  true
+                       }
+                   ],
+        "source":  "paragon"
+    },
+    {
+        "id":  "par-paragon-game-mode",
+        "name":  "Game Mode and recommended game profiles",
+        "category":  "gaming",
+        "description":  "ApplyRecommendedGameProfiles / VerifyRecommendedGameProfiles / disableRecommendedGameProfile set the per-title recommendations and toggle Windows Game Mode for the selected profiles, with ClearPendingGameModeRecoveryFailure guarding against a half-applied batch.",
+        "risk":  "low",
+        "recommended":  false,
+        "requiresReboot":  false,
+        "requiresExplorer":  false,
+        "actions":  [
+                        {
+                            "type":  "reg",
+                            "hive":  "HKCU",
+                            "path":  "SOFTWARE\\Microsoft\\GameBar",
+                            "name":  "AutoGameModeEnabled",
+                            "value":  1,
+                            "kind":  "dword",
+                            "defaultDelete":  true
+                        },
+                        {
+                            "type":  "reg",
+                            "hive":  "HKCU",
+                            "path":  "SOFTWARE\\Microsoft\\GameBar",
+                            "name":  "AllowAutoGameMode",
+                            "value":  1,
+                            "kind":  "dword",
+                            "defaultDelete":  true
+                        }
+                    ],
+        "revert":  [
+                       {
+                           "type":  "reg",
+                           "hive":  "HKCU",
+                           "path":  "SOFTWARE\\Microsoft\\GameBar",
+                           "name":  "AutoGameModeEnabled",
+                           "value":  0,
+                           "kind":  "dword",
+                           "defaultDelete":  true
+                       },
+                       {
+                           "type":  "reg",
+                           "hive":  "HKCU",
+                           "path":  "SOFTWARE\\Microsoft\\GameBar",
+                           "name":  "AllowAutoGameMode",
+                           "value":  0,
+                           "kind":  "dword",
+                           "defaultDelete":  true
+                       }
+                   ],
+        "source":  "paragon"
+    },
+    {
+        "id":  "par-paragon-game-cs2",
+        "name":  "Optimize Counter-Strike 2 (videoconfig + launch options)",
+        "category":  "gaming",
+        "description":  "Edits the CS2 cfg (setting.mat_queue_mode, setting.r_low_latency, setting.csm_*, setting.cl_*, setting.gpu_level, setting.cpu_level) and writes launch options. Snapshotted before writing and restored from the snapshot on revert.",
+        "risk":  "low",
+        "recommended":  false,
+        "requiresReboot":  false,
+        "requiresExplorer":  false,
+        "actions":  [
+                        {
+                            "type":  "cmd",
+                            "command":  "videoconfig: setting.mat_queue_mode 2"
+                        },
+                        {
+                            "type":  "cmd",
+                            "command":  "videoconfig: setting.r_low_latency 2"
+                        },
+                        {
+                            "type":  "cmd",
+                            "command":  "videoconfig: setting.csm_enabled 0"
+                        },
+                        {
+                            "type":  "cmd",
+                            "command":  "videoconfig: setting.cl_particle_fallback_base 0"
+                        }
+                    ],
+        "revert":  [
+                       {
+                           "type":  "cmd",
+                           "command":  "Restore the snapshotted videoconfig"
+                       }
+                   ],
+        "source":  "paragon"
+    },
+    {
+        "id":  "par-paragon-game-fortnite",
+        "name":  "Optimize Fortnite (GameUserSettings.ini + Engine.ini)",
+        "category":  "gaming",
+        "description":  "Edits %LOCALAPPDATA%\\FortniteGame\\Saved\\Config\\WindowsClient\\GameUserSettings.ini ([ScalabilityGroups], FullscreenMode, bUseVSync, FrameRateLimit) and Engine.ini ([/Script/Engine.RendererSettings], [SystemSettings]). ClearFortniteCache flushes DerivedDataCache afterwards.",
+        "risk":  "low",
+        "recommended":  false,
+        "requiresReboot":  false,
+        "requiresExplorer":  false,
+        "actions":  [
+                        {
+                            "type":  "cmd",
+                            "command":  "GameUserSettings.ini: FullscreenMode=1"
+                        },
+                        {
+                            "type":  "cmd",
+                            "command":  "GameUserSettings.ini: bUseVSync=False"
+                        },
+                        {
+                            "type":  "cmd",
+                            "command":  "GameUserSettings.ini: FrameRateLimit=0.000000"
+                        },
+                        {
+                            "type":  "cmd",
+                            "command":  "Engine.ini: r.MotionBlurQuality=0"
+                        },
+                        {
+                            "type":  "cmd",
+                            "command":  "Engine.ini: r.BloomQuality=0"
+                        },
+                        {
+                            "type":  "cmd",
+                            "command":  "Engine.ini: r.DepthOfFieldQuality=0"
+                        }
+                    ],
+        "revert":  [
+                       {
+                           "type":  "cmd",
+                           "command":  "Restore the snapshotted GameUserSettings.ini and Engine.ini"
+                       }
+                   ],
+        "source":  "paragon"
+    },
+    {
+        "id":  "par-paragon-games-ue-shared",
+        "name":  "Shared Unreal Engine profile (18 supported titles)",
+        "category":  "gaming",
+        "description":  "Apply\u003cTitle\u003eSettings / Apply\u003cTitle\u003eTemplate exist for Fortnite, PUBG, Rust, Tarkov, Overwatch, Warzone, Valorant, Marvel Rivals, The Finals, Deadlock, DBD, Destiny 2, Rainbow Six, Arc Raiders, Marathon, BO7, BF6 and CS2. The shared preset writes [SystemSettings] cvars (r.OneFrameThreadLag, r.Streaming.PoolSize, r.GTSyncType, r.FinishCurrentFrame, r.VolumetricFog, r.SSR.Quality) plus Scalability.ini groups.",
+        "risk":  "low",
+        "recommended":  false,
+        "requiresReboot":  false,
+        "requiresExplorer":  false,
+        "actions":  [
+                        {
+                            "type":  "cmd",
+                            "command":  "Engine.ini [SystemSettings]: r.OneFrameThreadLag=0"
+                        },
+                        {
+                            "type":  "cmd",
+                            "command":  "Engine.ini [SystemSettings]: r.Streaming.PoolSize=0"
+                        },
+                        {
+                            "type":  "cmd",
+                            "command":  "Engine.ini [SystemSettings]: r.GTSyncType=2"
+                        },
+                        {
+                            "type":  "cmd",
+                            "command":  "Engine.ini [SystemSettings]: r.FinishCurrentFrame=0"
+                        },
+                        {
+                            "type":  "cmd",
+                            "command":  "Engine.ini [SystemSettings]: r.VolumetricFog=0"
+                        }
+                    ],
+        "revert":  [
+                       {
+                           "type":  "cmd",
+                           "command":  "Restore the snapshotted ini files"
+                       }
+                   ],
+        "source":  "paragon"
+    },
+    {
+        "id":  "par-paragon-game-riot",
+        "name":  "Riot client settings (VALORANT / League)",
+        "category":  "gaming",
+        "description":  "Writes the Riot client YAML/JSON (low_latency_mode, bAntiLag2Enabled, character_detail, AntiAliasingMode, AmbientOcclusion, D3DRHIPreferences) and the VALORANT GameUserSettings.ini, with the same snapshot/restore contract as the UE profiles.",
+        "risk":  "low",
+        "recommended":  false,
+        "requiresReboot":  false,
+        "requiresExplorer":  false,
+        "actions":  [
+                        {
+                            "type":  "cmd",
+                            "command":  "riotusersettings: low_latency_mode=1"
+                        },
+                        {
+                            "type":  "cmd",
+                            "command":  "riotusersettings: bAntiLag2Enabled=1"
+                        },
+                        {
+                            "type":  "cmd",
+                            "command":  "GameUserSettings.ini: D3DRHIPreferences=-1"
+                        }
+                    ],
+        "revert":  [
+                       {
+                           "type":  "cmd",
+                           "command":  "Restore the snapshotted Riot config"
+                       }
+                   ],
+        "source":  "paragon"
+    },
+    {
+        "id":  "par-paragon-ue-cvars",
+        "name":  "UE cvar bundle (r.* / sg.* / b* keys)",
+        "category":  "gaming",
+        "description":  "The binary carries 260 distinct r.* values, 8 sg.* scalability values and 132 b* booleans used by the per-title templates: r.EarlyZPass, r.EarlyZPassMovable, r.DFShadowQuality, r.DFShadowScatterTileCulling, r.ForceAllCoresForShaderCompiling, r.AllowMultiThreadedShaderCreation, r.GTSyncType, r.Streaming.PoolSize, r.DoLazyStaticMeshUpdate, bDisableMouseAcceleration, bAntiLag2Enabled.",
+        "risk":  "low",
+        "recommended":  false,
+        "requiresReboot":  false,
+        "requiresExplorer":  false,
+        "actions":  [
+                        {
+                            "type":  "cmd",
+                            "command":  "Engine.ini [SystemSettings]: r.EarlyZPass=2"
+                        },
+                        {
+                            "type":  "cmd",
+                            "command":  "Engine.ini [SystemSettings]: r.EarlyZPassMovable=1"
+                        },
+                        {
+                            "type":  "cmd",
+                            "command":  "Engine.ini [SystemSettings]: r.DFShadowQuality=0"
+                        },
+                        {
+                            "type":  "cmd",
+                            "command":  "Engine.ini [SystemSettings]: r.DFShadowScatterTileCulling=0"
+                        },
+                        {
+                            "type":  "cmd",
+                            "command":  "Engine.ini [SystemSettings]: r.ForceAllCoresForShaderCompiling=1"
+                        },
+                        {
+                            "type":  "cmd",
+                            "command":  "Engine.ini [SystemSettings]: r.AllowMultiThreadedShaderCreation=1"
+                        }
+                    ],
+        "revert":  [
+                       {
+                           "type":  "cmd",
+                           "command":  "Engine.ini [SystemSettings]: r.EarlyZPass=0"
+                       },
+                       {
+                           "type":  "cmd",
+                           "command":  "Engine.ini [SystemSettings]: r.DFShadowQuality=2"
+                       }
+                   ],
+        "source":  "paragon"
+    },
+    {
+        "id":  "par-paragon-gpu-preference-d3d",
+        "name":  "D3DRHIPreferences and per-game GPU preference",
+        "category":  "hardware",
+        "description":  "Writes D3DRHIPreferences for the Riot titles and the UserGpuPreferences entry for the game exe so the discrete GPU is always chosen instead of the iGPU.",
+        "risk":  "low",
+        "recommended":  false,
+        "requiresReboot":  false,
+        "requiresExplorer":  false,
+        "actions":  [
+                        {
+                            "type":  "reg",
+                            "hive":  "HKCU",
+                            "path":  "Software\\Microsoft\\DirectX\\UserGpuPreferences",
+                            "name":  "\u003cgame.exe\u003e",
+                            "value":  "GpuPreference=2;",
+                            "kind":  "string",
+                            "defaultDelete":  true
+                        }
+                    ],
+        "revert":  [
+                       {
+                           "type":  "reg",
+                           "hive":  "HKCU",
+                           "path":  null,
+                           "name":  "\u003cgame.exe\u003e",
+                           "delete":  true
+                       }
+                   ],
+        "source":  "paragon"
+    },
+    {
+        "id":  "par-paragon-diagnostic-cache-clear",
+        "name":  "Clear Game Cache (Fortnite / Marvel Rivals / Riot)",
+        "category":  "optimize",
+        "description":  "ClearFortniteCache, ClearMarvelRivalsCache and ClearRiotCache delete the title\u0027s DerivedDataCache / shader cache and logs so a driver or ini change does not stutter on stale pipelines.",
+        "risk":  "medium",
+        "recommended":  false,
+        "requiresReboot":  true,
+        "requiresExplorer":  false,
+        "actions":  [
+                        {
+                            "type":  "cmd",
+                            "command":  "rmdir /s /q \"%LOCALAPPDATA%\\FortniteGame\\Saved\\DerivedDataCache\""
+                        }
+                    ],
+        "revert":  [
+
+                   ],
+        "source":  "paragon"
+    },
+    {
+        "id":  "par-paragon-fsutil",
+        "name":  "Filesystem behaviour tweaks (fsutil_behaviors)",
+        "category":  "optimize",
+        "description":  "Snapshots and sets fsutil behaviours: disablelastaccess, disable8dot3 and encryptpagingfile, restored per value from the snapshot on revert.",
+        "risk":  "medium",
+        "recommended":  false,
+        "requiresReboot":  false,
+        "requiresExplorer":  false,
+        "actions":  [
+                        {
+                            "type":  "cmd",
+                            "command":  "fsutil behavior set disablelastaccess 1"
+                        },
+                        {
+                            "type":  "cmd",
+                            "command":  "fsutil behavior set disable8dot3 1"
+                        }
+                    ],
+        "revert":  [
+                       {
+                           "type":  "cmd",
+                           "command":  "fsutil behavior set disablelastaccess 2"
+                       },
+                       {
+                           "type":  "cmd",
+                           "command":  "fsutil behavior set disable8dot3 2"
+                       }
+                   ],
+        "source":  "paragon"
+    },
+    {
+        "id":  "par-paragon-event-log-clean",
+        "name":  "Event Log cleanup (wevtutil)",
+        "category":  "privacy",
+        "description":  "wevtutil is in the command allow-list used by the tweak executor: clears and disables diagnostic channels as part of the privacy pass.",
+        "risk":  "low",
+        "recommended":  false,
+        "requiresReboot":  false,
+        "requiresExplorer":  false,
+        "actions":  [
+                        {
+                            "type":  "cmd",
+                            "command":  "wevtutil cl Application"
+                        },
+                        {
+                            "type":  "cmd",
+                            "command":  "wevtutil cl System"
+                        }
+                    ],
+        "revert":  [
+
+                   ],
+        "source":  "paragon"
+    },
+    {
+        "id":  "par-paragon-defender-startup-evidence",
+        "name":  "Defender startup evidence and re-apply",
+        "category":  "security",
+        "description":  "GetDefenderStartupEvidence records whether Defender was alive at boot so Paragon can detect a Tamper Protection rollback and re-apply the tweak or tell the user it failed instead of showing a false green.",
+        "risk":  "high",
+        "recommended":  false,
+        "requiresReboot":  true,
+        "requiresExplorer":  false,
+        "actions":  [
+                        {
+                            "type":  "cmd",
+                            "command":  "powershell -NoProfile -Command \"Get-MpComputerStatus | Select-Object RealTimeProtectionEnabled,AntivirusEnabled,AMServiceEnabled\""
+                        }
+                    ],
+        "revert":  [
+
+                   ],
+        "source":  "paragon"
+    },
+    {
+        "id":  "par-paragon-catalog-general",
+        "name":  "General catalog (/api/ptu/general) - remote tweak list",
+        "category":  "optimize",
+        "description":  "The bulk of Paragon\u0027s tweak list is not in the binary: it is JSON delivered from api.paragontweaks.net and gated by an app/licence token. The Go types in the backend reveal the schema: tweak_id, category, description, risk, commands[], registry{key_path, reg_type, value} plus snapshot metadata. The endpoint returns 401 Unauthorized without a valid session, so the catalog cannot be pulled from a string dump.",
+        "risk":  "low",
+        "recommended":  false,
+        "requiresReboot":  false,
+        "requiresExplorer":  false,
+        "actions":  [
+                        {
+                            "type":  "cmd",
+                            "command":  "GET https://api.paragontweaks.net/api/ptu/general  (authenticated)"
+                        }
+                    ],
+        "revert":  [
+
+                   ],
+        "source":  "paragon"
+    },
+    {
+        "id":  "par-paragon-catalog-advanced",
+        "name":  "Advanced catalog (/api/ptu/advanced) with run-once actions",
+        "category":  "optimize",
+        "description":  "Advanced tier list including run-once actions (ApplyAdvancedRunOnceAction, boundAdvancedRunOnceAction, advanced-catalog-cleanup-v1) - tweaks that must not be re-applied on every boot and are retired after execution.",
+        "risk":  "medium",
+        "recommended":  false,
+        "requiresReboot":  true,
+        "requiresExplorer":  false,
+        "actions":  [
+                        {
+                            "type":  "cmd",
+                            "command":  "GET https://api.paragontweaks.net/api/ptu/advanced  (authenticated)"
+                        }
+                    ],
+        "revert":  [
+
+                   ],
+        "source":  "paragon"
+    },
+    {
+        "id":  "par-paragon-catalog-elite",
+        "name":  "Elite managed tweaks (/api/ptu/elite-managed-tweaks)",
+        "category":  "optimize",
+        "description":  "Licence-gated set carrying reapply contracts (reapplyContract, artifactVersion, checksumsDigest, artifact_identity_mismatch) so Paragon can re-apply after game or driver updates. Requires the elite subscription tier.",
+        "risk":  "medium",
+        "recommended":  false,
+        "requiresReboot":  true,
+        "requiresExplorer":  false,
+        "actions":  [
+                        {
+                            "type":  "cmd",
+                            "command":  "GET https://api.paragontweaks.net/api/ptu/elite-managed-tweaks  (elite auth)"
+                        }
+                    ],
+        "revert":  [
+
+                   ],
+        "source":  "paragon"
+    },
+    {
+        "id":  "par-paragon-catalog-fixes",
+        "name":  "Fixes catalog (/api/ptu/fixes)",
+        "category":  "optimize",
+        "description":  "Repair operations keyed by missing_fix_id and operationIndex: re-register Appx, repair the Store, reset the network stack. Applied through the same snapshot engine as tweaks.",
+        "risk":  "low",
+        "recommended":  false,
+        "requiresReboot":  false,
+        "requiresExplorer":  false,
+        "actions":  [
+                        {
+                            "type":  "cmd",
+                            "command":  "GET https://api.paragontweaks.net/api/ptu/fixes  (authenticated)"
+                        }
+                    ],
+        "revert":  [
+
+                   ],
+        "source":  "paragon"
+    },
+    {
+        "id":  "par-paragon-redistributables",
+        "name":  "Install Redistributables (VC++ / DirectX)",
+        "category":  "debloat",
+        "description":  "FetchRedistributables plus a redirected download/install of the VC++ runtimes and DirectX redist that games need, tracked as artifactVersion and checksum.",
+        "risk":  "low",
+        "recommended":  false,
+        "requiresReboot":  false,
+        "requiresExplorer":  false,
+        "actions":  [
+                        {
+                            "type":  "cmd",
+                            "command":  "winget install --silent --accept-package-agreements Microsoft.VCRedist.2015+.x64"
+                        }
+                    ],
+        "revert":  [
+
+                   ],
+        "source":  "paragon"
+    },
+    {
+        "id":  "par-paragon-mmcss",
+        "name":  "MMCSS SystemResponsiveness + NetworkThrottlingIndex",
+        "category":  "gaming",
+        "description":  "Paragon exposes SystemResponsiveness and NetworkThrottlingIndex as first-class catalog fields (they appear next to PlatformAoAcOverride and BluetoothUserService in the tweak schema table). SystemResponsiveness=0 stops Windows reserving CPU for background multimedia work; NetworkThrottlingIndex=0xFFFFFFFF removes the 10 ms network packet throttle.",
+        "risk":  "medium",
+        "recommended":  false,
+        "requiresReboot":  false,
+        "requiresExplorer":  false,
+        "actions":  [
+                        {
+                            "type":  "reg",
+                            "hive":  "HKLM",
+                            "path":  "SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile",
+                            "name":  "SystemResponsiveness",
+                            "value":  0,
+                            "kind":  "dword",
+                            "defaultDelete":  true
+                        },
+                        {
+                            "type":  "reg",
+                            "hive":  "HKLM",
+                            "path":  "SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile",
+                            "name":  "NetworkThrottlingIndex",
+                            "value":  4294967295,
+                            "kind":  "dword",
+                            "defaultDelete":  true
+                        }
+                    ],
+        "revert":  [
+                       {
+                           "type":  "reg",
+                           "hive":  "HKLM",
+                           "path":  null,
+                           "name":  "SystemResponsiveness",
+                           "delete":  true
+                       },
+                       {
+                           "type":  "reg",
+                           "hive":  "HKLM",
+                           "path":  null,
+                           "name":  "NetworkThrottlingIndex",
+                           "delete":  true
+                       }
+                   ],
+        "source":  "paragon"
+    },
+    {
+        "id":  "par-paragon-disable-paging-executive",
+        "name":  "DisablePagingExecutive (keep kernel in RAM)",
+        "category":  "optimize",
+        "description":  "DisablePagingExecutive is one of the catalog field names in the binary. Setting it to 1 keeps kernel-mode code and drivers resident instead of paging them to disk, at the cost of a few hundred MB of RAM.",
+        "risk":  "medium",
+        "recommended":  false,
+        "requiresReboot":  true,
+        "requiresExplorer":  false,
+        "actions":  [
+                        {
+                            "type":  "reg",
+                            "hive":  "HKLM",
+                            "path":  "SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management",
+                            "name":  "DisablePagingExecutive",
+                            "value":  1,
+                            "kind":  "dword",
+                            "defaultDelete":  true
+                        }
+                    ],
+        "revert":  [
+                       {
+                           "type":  "reg",
+                           "hive":  "HKLM",
+                           "path":  "SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management",
+                           "name":  "DisablePagingExecutive",
+                           "value":  0,
+                           "kind":  "dword",
+                           "defaultDelete":  true
+                       }
+                   ],
+        "source":  "paragon"
+    },
+    {
+        "id":  "par-paragon-nic-advanced",
+        "name":  "NIC advanced properties (interrupt moderation / EEE / WoL)",
+        "category":  "network",
+        "description":  "The binary carries the NDIS keyword set Paragon writes to the {4d36e972-e325-11ce-bfc1-08002be10318} class: *InterruptModeration, EEELinkAdvertisement, WolShutdownLinkSpeed, *LinkSpeed and *SpeedDuplex. Disabling interrupt moderation and EEE cuts DPC latency; disabling WoL stops the adapter waking the box.",
+        "risk":  "low",
+        "recommended":  false,
+        "requiresReboot":  false,
+        "requiresExplorer":  false,
+        "actions":  [
+                        {
+                            "type":  "reg",
+                            "hive":  "HKLM",
+                            "path":  "SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e972-e325-11ce-bfc1-08002be10318}\\\u003cinstance\u003e",
+                            "name":  "*InterruptModeration",
+                            "value":  "0",
+                            "kind":  "string",
+                            "defaultDelete":  true
+                        },
+                        {
+                            "type":  "reg",
+                            "hive":  "HKLM",
+                            "path":  "SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e972-e325-11ce-bfc1-08002be10318}\\\u003cinstance\u003e",
+                            "name":  "EEELinkAdvertisement",
+                            "value":  "0",
+                            "kind":  "string",
+                            "defaultDelete":  true
+                        },
+                        {
+                            "type":  "reg",
+                            "hive":  "HKLM",
+                            "path":  "SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e972-e325-11ce-bfc1-08002be10318}\\\u003cinstance\u003e",
+                            "name":  "WolShutdownLinkSpeed",
+                            "value":  "2",
+                            "kind":  "string",
+                            "defaultDelete":  true
+                        }
+                    ],
+        "revert":  [
+                       {
+                           "type":  "reg",
+                           "hive":  "HKLM",
+                           "path":  null,
+                           "name":  "*InterruptModeration",
+                           "delete":  true
+                       },
+                       {
+                           "type":  "reg",
+                           "hive":  "HKLM",
+                           "path":  null,
+                           "name":  "EEELinkAdvertisement",
+                           "delete":  true
+                       }
+                   ],
+        "source":  "paragon"
+    },
+    {
+        "id":  "par-paragon-windows-update-control",
+        "name":  "Windows Update control (PauseUpdatesExpiryTime / DualScan / branch)",
+        "category":  "updates",
+        "description":  "Catalog fields PauseUpdatesExpiryTime, IsWUfBDualScanActive and BranchReadinessLevel: Paragon pauses feature updates by writing the expiry timestamp, blocks dual-scan (WUfB plus WSUS) and pins the branch readiness level so a game session is not interrupted by an update reboot.",
+        "risk":  "medium",
+        "recommended":  false,
+        "requiresReboot":  true,
+        "requiresExplorer":  false,
+        "actions":  [
+                        {
+                            "type":  "reg",
+                            "hive":  "HKLM",
+                            "path":  "SOFTWARE\\Microsoft\\WindowsUpdate\\UX\\Settings",
+                            "name":  "PauseUpdatesExpiryTime",
+                            "value":  "2074-12-25T21:03:10Z",
+                            "kind":  "string",
+                            "defaultDelete":  true
+                        },
+                        {
+                            "type":  "reg",
+                            "hive":  "HKLM",
+                            "path":  "SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate",
+                            "name":  "BranchReadinessLevel",
+                            "value":  20,
+                            "kind":  "dword",
+                            "defaultDelete":  true
+                        }
+                    ],
+        "revert":  [
+                       {
+                           "type":  "reg",
+                           "hive":  "HKLM",
+                           "path":  null,
+                           "name":  "PauseUpdatesExpiryTime",
+                           "delete":  true
+                       },
+                       {
+                           "type":  "reg",
+                           "hive":  "HKLM",
+                           "path":  null,
+                           "name":  "BranchReadinessLevel",
+                           "delete":  true
+                       }
+                   ],
+        "source":  "paragon"
+    }
+]

@@ -1,0 +1,33 @@
+# ---------------------------------------------------------------- build output
+_build/
+release/
+.serverpid
+
+# compiled shells (host\build.ps1 writes these)
+Larptweaks.exe
+Larptweaks.dev.exe
+host/Larptweaks.exe
+host/Larptweaks.dev.exe
+*.pdb
+
+# ---------------------------------------------------------------- runtime state
+data/state.json
+data/backups/
+data/larptweaks.log
+
+# ---------------------------------------------------------------- vendor extracts
+# only these normalized catalogs feed build-catalog.ps1; the raw app trees stay local
+_extract/*
+!_extract/winhance_normalized.json
+!_extract/tox_merged.json
+!_extract/avallon_normalized.json
+!_extract/paragon_merged.json
+!_extract/miz_normalized.json
+!_extract/risxn_normalized.json
+!_extract/hone_normalized.json
+!_extract/atom_normalized.json
+
+# ---------------------------------------------------------------- os noise
+Thumbs.db
+desktop.ini
+.DS_Store

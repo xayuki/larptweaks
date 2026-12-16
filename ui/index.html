@@ -1,0 +1,3864 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>larptweaks — Windows 11 Optimization Suite</title>
+  <link rel="icon" href="data:image/png;base64,iVBORw0KGgo=" />
+
+  <style>
+    /* ==========================================================================
+       1. PURE MONOCHROME OBSIDIAN TOKENS (ZERO BLUE TINT, ZERO CODE FONTS)
+       ========================================================================== */
+    :root {
+      --bg-void: #070708;
+      --surface-card: #0c0c0e;
+      --surface-card-active: #111114;
+      --surface-recessed: #08080a;
+      --surface-popover: #101013;
+
+      --border-hairline: rgba(255, 255, 255, 0.07);
+      --border-hover: rgba(255, 255, 255, 0.16);
+      --border-active: rgba(255, 255, 255, 0.24);
+      --highlight-top: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      --highlight-top-active: inset 0 1px 0 rgba(255, 255, 255, 0.10);
+
+      --ink-primary: #f5f5f5;
+      --ink-secondary: #a1a1a6;
+      --ink-muted: #6e6e73;
+
+      --font-display: 'Fraunces', 'Iowan Old Style', 'Palatino Linotype', Georgia, 'Times New Roman', serif;
+      --font-sans: 'Plus Jakarta Sans', 'Segoe UI Variable Text', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+
+      --ease-detent: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-smooth: cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      background-color: var(--bg-void);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      overflow-x: hidden;
+      overflow-x: clip;
+      -webkit-font-smoothing: antialiased;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ==========================================================================
+       2. OVERHEAD STAGE SPOTLIGHT & FILM GRAIN (BORDERLESS FULL-BLEED)
+       ========================================================================== */
+    .ambient-wash {
+      position: fixed;
+      inset: 0 0 auto 0;
+      height: 480px;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(ellipse 64% 58% at 54% -6%, rgba(255, 255, 255, 0.13) 0%, rgba(255, 255, 255, 0.03) 44%, rgba(7, 7, 8, 0) 78%),
+        radial-gradient(ellipse 36% 24% at 54% 0%, rgba(255, 255, 255, 0.08) 0%, rgba(7, 7, 8, 0) 72%);
+    }
+
+    .film-grain {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 50;
+      opacity: 0.045;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    /* ==========================================================================
+       3. SHELL & HEADER
+       ========================================================================== */
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      width: 100%;
+      padding: 22px 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--ink-primary);
+      text-decoration: none;
+      user-select: none;
+    }
+
+    .brand-name {
+      font-size: 15.5px;
+      font-weight: 600;
+      letter-spacing: -0.025em;
+    }
+
+    .topbar-meta {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .badge-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 2.5px 7px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-secondary);
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+    }
+
+    .badge-premium {
+      color: var(--ink-primary);
+      background: rgba(255, 255, 255, 0.075);
+      border-color: rgba(255, 255, 255, 0.16);
+    }
+
+    /* ==========================================================================
+       4. HERO SECTION & APPLY ACTION CONTROL
+       ========================================================================== */
+    .hero {
+      width: 100%;
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 36px 40px 38px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .breadcrumb {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      margin-bottom: 12px;
+    }
+
+    .breadcrumb-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.65);
+    }
+
+    .hero-title {
+      margin: 0;
+      font-size: clamp(32px, 3.8vw, 44px);
+      font-weight: 500;
+      letter-spacing: -0.03em;
+      line-height: 1.08;
+      color: var(--ink-primary);
+    }
+
+    .hero-title em {
+      font-family: var(--font-display);
+      font-style: italic;
+      font-weight: 400;
+      letter-spacing: -0.02em;
+    }
+
+    .hero-subtitle {
+      margin: 10px 0 0;
+      font-size: 13.5px;
+      font-weight: 400;
+      color: var(--ink-secondary);
+      max-width: 620px;
+    }
+
+    .hero-subtitle strong {
+      color: var(--ink-primary);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Apply Action Control & Floating Popover */
+    .apply-wrap {
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .apply-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      height: 38px;
+      padding: 0 14px 0 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      background: linear-gradient(180deg, #ffffff 0%, #e4e4e7 100%);
+      color: #070708;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      transition: transform 0.18s var(--ease-detent), background 0.2s var(--ease-smooth), box-shadow 0.22s var(--ease-smooth);
+    }
+
+    .apply-trigger:hover {
+      background: linear-gradient(180deg, #ffffff 0%, #f4f4f5 100%);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    }
+
+    .apply-trigger:active {
+      transform: scale(0.97);
+    }
+
+    .apply-count-chip {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 1.5px 7px;
+      border-radius: 999px;
+      background: rgba(7, 7, 8, 0.10);
+      color: #070708;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .apply-chevron {
+      width: 14px;
+      height: 14px;
+      transition: transform 0.24s var(--ease-detent);
+    }
+
+    .apply-trigger[aria-expanded="true"] .apply-chevron {
+      transform: rotate(180deg);
+    }
+
+    .apply-popover {
+      position: absolute;
+      top: calc(100% + 10px);
+      right: 0;
+      width: 348px;
+      max-height: calc(100vh - 210px);
+      overflow-y: auto;
+      border-radius: 12px;
+      background: var(--surface-popover);
+      border: 1px solid var(--border-hover);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85), var(--highlight-top);
+      padding: 14px;
+      z-index: 40;
+      opacity: 0;
+      transform: translateY(-6px) scale(0.985);
+      pointer-events: none;
+      transition: opacity 0.18s var(--ease-smooth), transform 0.24s var(--ease-detent);
+    }
+
+    .apply-popover.open {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+
+    .popover-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .popover-list {
+      max-height: 172px;
+      overflow-y: auto;
+      margin: 10px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .popover-empty {
+      font-size: 12px;
+      color: var(--ink-muted);
+      padding: 14px 4px;
+      text-align: center;
+    }
+
+    .popover-section-label {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 12px 2px 7px;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--ink-secondary);
+    }
+
+    .popover-section-note {
+      font-size: 9.5px;
+      font-weight: 500;
+      letter-spacing: 0.03em;
+      text-transform: none;
+      color: var(--ink-muted);
+    }
+
+    .tier-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .tier-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--ink-secondary);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      transition: background-color 0.18s var(--ease-smooth), border-color 0.18s var(--ease-smooth), color 0.18s var(--ease-smooth), transform 0.15s var(--ease-detent);
+    }
+
+    .tier-btn:hover {
+      border-color: var(--border-hover);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--ink-primary);
+    }
+
+    .tier-btn:active {
+      transform: scale(0.98);
+    }
+
+    .tier-btn.active {
+      border-color: rgba(255, 255, 255, 0.42);
+      background: rgba(255, 255, 255, 0.10);
+      color: var(--ink-primary);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+
+    .tier-count {
+      font-size: 10.5px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tier-btn.active .tier-count {
+      color: var(--ink-secondary);
+    }
+
+    .tier-blurb {
+      margin: 7px 2px 0;
+      font-size: 11px;
+      line-height: 1.45;
+      color: var(--ink-muted);
+    }
+
+    .keep-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2px 8px;
+    }
+
+    .keep-item {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 3px 2px;
+      font-size: 11.5px;
+      color: var(--ink-secondary);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .keep-item:hover {
+      color: var(--ink-primary);
+    }
+
+    .keep-item input {
+      appearance: none;
+      width: 13px;
+      height: 13px;
+      margin: 0;
+      border-radius: 4px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.04);
+      cursor: pointer;
+      position: relative;
+      flex-shrink: 0;
+      transition: background-color 0.16s ease, border-color 0.16s ease;
+    }
+
+    .keep-item input:checked {
+      background: #fafafa;
+      border-color: #fafafa;
+    }
+
+    .keep-item input:checked::after {
+      content: "";
+      position: absolute;
+      left: 4px;
+      top: 1px;
+      width: 3.5px;
+      height: 7px;
+      border: solid #070708;
+      border-width: 0 1.5px 1.5px 0;
+      transform: rotate(42deg);
+    }
+
+    .keep-item span {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .popover-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 9px;
+      border-radius: 7px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      font-size: 12px;
+      color: var(--ink-primary);
+    }
+
+    .popover-item-title {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-weight: 500;
+    }
+
+    .popover-item-cat {
+      font-size: 10.5px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      flex-shrink: 0;
+    }
+
+    .popover-progress-track {
+      height: 3px;
+      width: 100%;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+      margin-bottom: 10px;
+      display: none;
+    }
+
+    .popover-progress-track.active {
+      display: block;
+    }
+
+    .popover-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--ink-primary);
+      transition: width 0.25s var(--ease-smooth);
+    }
+
+    .popover-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-hairline);
+    }
+
+    .btn-commit {
+      flex: 1;
+      height: 33px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.88);
+      background: #f5f5f5;
+      color: #070708;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s var(--ease-detent), background 0.18s ease;
+    }
+
+    .btn-commit:hover {
+      background: #ffffff;
+    }
+
+    .btn-commit:active {
+      transform: scale(0.97);
+    }
+
+    .btn-reset-all {
+      height: 33px;
+      padding: 0 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border-hairline);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--ink-secondary);
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: color 0.18s ease, border-color 0.18s ease, background 0.18s ease, transform 0.15s var(--ease-detent);
+    }
+
+    .btn-reset-all:hover {
+      color: var(--ink-primary);
+      border-color: var(--border-hover);
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .btn-reset-all:active {
+      transform: scale(0.97);
+    }
+
+    /* ==========================================================================
+       5. FULL-WIDTH DIVIDER & TWO-COLUMN WORKSPACE
+       ========================================================================== */
+    .rule-full {
+      width: 100%;
+      height: 1px;
+      background: var(--border-hairline);
+    }
+
+    .workspace {
+      width: 100%;
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 0 40px 72px;
+      flex: 1;
+      display: grid;
+      grid-template-columns: 224px minmax(0, 1fr);
+    }
+
+    /* Left Categories Rail */
+    .sidebar {
+      padding: 28px 24px 24px 0;
+      border-right: 1px solid var(--border-hairline);
+    }
+
+    .sidebar-heading {
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      padding: 0 12px 12px;
+    }
+
+    .category-list {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .category-indicator {
+      position: absolute;
+      left: 0;
+      width: 2px;
+      height: 36px;
+      border-radius: 2px;
+      background: var(--ink-primary);
+      transform: translateY(0);
+      transition: transform 0.28s var(--ease-detent), height 0.24s var(--ease-detent);
+      pointer-events: none;
+    }
+
+    .category-btn {
+      position: relative;
+      width: 100%;
+      height: 36px;
+      padding: 0 12px 0 16px;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 400;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      text-align: left;
+      transition: color 0.18s ease, background 0.18s ease;
+    }
+
+    .category-btn:hover {
+      color: var(--ink-primary);
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .category-btn.active {
+      color: var(--ink-primary);
+      font-weight: 500;
+      background: rgba(255, 255, 255, 0.045);
+    }
+
+    .category-count {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+      transition: color 0.18s ease;
+    }
+
+    .category-btn.active .category-count {
+      color: var(--ink-secondary);
+    }
+
+    /* Right Tweaks Column */
+    .content-pane {
+      padding: 28px 0 0 32px;
+      min-width: 0;
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .filter-pills {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .filter-pill {
+      height: 28px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border-hairline);
+      background: rgba(255, 255, 255, 0.025);
+      color: var(--ink-secondary);
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.16s var(--ease-smooth);
+    }
+
+    .filter-pill:hover {
+      color: var(--ink-primary);
+      border-color: var(--border-hover);
+    }
+
+    .filter-pill.active {
+      background: rgba(255, 255, 255, 0.11);
+      border-color: rgba(255, 255, 255, 0.22);
+      color: var(--ink-primary);
+    }
+
+    .search-box {
+      position: relative;
+      width: 224px;
+    }
+
+    .search-box svg {
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 13px;
+      height: 13px;
+      color: var(--ink-muted);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 30px;
+      padding: 0 12px 0 30px;
+      border-radius: 999px;
+      border: 1px solid var(--border-hairline);
+      background: rgba(255, 255, 255, 0.025);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      outline: none;
+      transition: border-color 0.18s ease, background 0.18s ease;
+    }
+
+    .search-input::placeholder {
+      color: var(--ink-muted);
+    }
+
+    .search-input:focus {
+      border-color: var(--border-hover);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    /* ==========================================================================
+       6. 3D TILT TWEAK CARDS + FALLING GRADIENT RAIN + DETENT PILL SWITCH
+       ========================================================================== */
+    .tweaks-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      perspective: 1100px;
+    }
+
+    .tweak-card {
+      position: relative;
+      display: none;
+      flex-direction: column;
+      justify-content: flex-start;
+      border-radius: 12px;
+      background: var(--surface-card);
+      border: 1px solid var(--border-hairline);
+      box-shadow: var(--highlight-top);
+      padding: 20px 22px 18px;
+      overflow: hidden;
+      transition:
+        background-color 0.26s var(--ease-smooth),
+        border-color 0.26s var(--ease-smooth),
+        box-shadow 0.26s var(--ease-smooth);
+    }
+
+    .tweak-card.visible {
+      display: flex;
+    }
+
+    .tweak-card:hover {
+      border-color: var(--border-hover);
+      box-shadow: var(--highlight-top), 0 18px 38px -18px rgba(0, 0, 0, 0.92);
+    }
+
+    .tweak-card.is-on {
+      background: var(--surface-card-active);
+      border-color: var(--border-active);
+      box-shadow: var(--highlight-top-active), 0 16px 36px -16px rgba(0, 0, 0, 0.95);
+    }
+
+    /* Subtle Falling Monochrome Gradient Rain Streaks Behind Card Content */
+    .card-rain-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.22;
+      mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.85) 28%, rgba(0, 0, 0, 0.85) 75%, transparent 100%);
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.85) 28%, rgba(0, 0, 0, 0.85) 75%, transparent 100%);
+      transition: opacity 0.35s var(--ease-smooth);
+    }
+
+    .tweak-card:hover .card-rain-layer {
+      opacity: 0.44;
+    }
+
+    .tweak-card.is-on .card-rain-layer {
+      opacity: 0.36;
+    }
+
+    .rain-streak {
+      position: absolute;
+      top: -45%;
+      width: 1px;
+      height: 42%;
+      background: linear-gradient(
+        to bottom,
+        rgba(255, 255, 255, 0) 0%,
+        rgba(255, 255, 255, 0.14) 55%,
+        rgba(255, 255, 255, 0.42) 100%
+      );
+      animation: rainFall linear infinite;
+      will-change: transform;
+    }
+
+    .rain-streak.wide {
+      width: 2px;
+      height: 52%;
+      background: linear-gradient(
+        to bottom,
+        rgba(255, 255, 255, 0) 0%,
+        rgba(255, 255, 255, 0.08) 60%,
+        rgba(255, 255, 255, 0.26) 100%
+      );
+    }
+
+    @keyframes rainFall {
+      0% {
+        transform: translate3d(0, -10%, 0);
+      }
+      100% {
+        transform: translate3d(0, 340%, 0);
+      }
+    }
+
+    .tweak-card:hover .rain-streak {
+      animation-duration: calc(var(--rain-dur, 7s) * 0.72);
+    }
+
+    /* Cursor-Driven Radial Specular Highlight Over Card */
+    .card-specular {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0;
+      background: radial-gradient(
+        320px circle at var(--mx, 50%) var(--my, 35%),
+        rgba(255, 255, 255, 0.09),
+        rgba(255, 255, 255, 0.025) 42%,
+        transparent 72%
+      );
+      transition: opacity 0.25s var(--ease-smooth);
+    }
+
+    .tweak-card:hover .card-specular {
+      opacity: 1;
+    }
+
+    .tweak-card > *:not(.card-rain-layer):not(.card-specular) {
+      position: relative;
+      z-index: 2;
+    }
+
+    .card-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .card-tags {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .risk-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-secondary);
+    }
+
+    .risk-pip {
+      width: 5px;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.35);
+    }
+
+    .risk-tag[data-risk="MODERATE"] .risk-pip {
+      background: rgba(255, 255, 255, 0.65);
+    }
+
+    .risk-tag[data-risk="HIGH"] .risk-pip {
+      background: rgba(255, 255, 255, 0.95);
+    }
+
+    .inspect-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--ink-muted);
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: color 0.16s ease, background 0.16s ease, border-color 0.16s ease;
+    }
+
+    .inspect-btn:hover {
+      color: var(--ink-primary);
+      background: rgba(255, 255, 255, 0.04);
+      border-color: var(--border-hairline);
+    }
+
+    .inspect-btn[aria-expanded="true"] {
+      color: var(--ink-primary);
+      background: rgba(255, 255, 255, 0.07);
+      border-color: var(--border-hover);
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 15.5px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--ink-primary);
+    }
+
+    .card-desc {
+      margin: 5px 0 0;
+      font-size: 12.5px;
+      font-weight: 400;
+      color: var(--ink-secondary);
+      line-height: 1.48;
+    }
+
+    .card-wallpaper {
+      margin: 13px 0 0;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      background: #050506;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    }
+
+    .card-wallpaper img {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+    }
+
+    .card-wallpaper figcaption {
+      padding: 8px 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    /* Smooth In-Place Technical Summary Drawer */
+    .drawer-collapse {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.26s var(--ease-detent);
+    }
+
+    .drawer-collapse.open {
+      grid-template-rows: 1fr;
+    }
+
+    .drawer-inner {
+      overflow: hidden;
+    }
+
+    .drawer-summary {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: var(--surface-recessed);
+      border: 1px solid var(--border-hairline);
+      font-size: 11.5px;
+      line-height: 1.5;
+      color: var(--ink-secondary);
+    }
+
+    .drawer-summary strong {
+      color: var(--ink-primary);
+      font-weight: 500;
+    }
+
+    /* Card Footer & Sliding Detent Pill Control */
+    .card-footer {
+      margin-top: auto;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .state-label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      transition: color 0.2s ease;
+    }
+
+    .tweak-card.is-on .state-label {
+      color: var(--ink-primary);
+    }
+
+    /* Sliding Detent Pill Switch */
+    .detent-switch {
+      position: relative;
+      width: 76px;
+      height: 30px;
+      padding: 2px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      background: var(--surface-recessed);
+      box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.78);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      transition: border-color 0.22s var(--ease-smooth), background 0.22s var(--ease-smooth), transform 0.14s var(--ease-detent);
+    }
+
+    .detent-switch:hover {
+      border-color: rgba(255, 255, 255, 0.20);
+    }
+
+    .detent-switch:active {
+      transform: scale(0.96);
+    }
+
+    .detent-switch[aria-checked="true"] {
+      border-color: rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .detent-labels {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      pointer-events: none;
+    }
+
+    .detent-labels span {
+      text-align: center;
+      line-height: 24px;
+      transition: color 0.2s ease;
+    }
+
+    .detent-label-off {
+      color: var(--ink-muted);
+    }
+
+    .detent-label-on {
+      color: var(--ink-muted);
+    }
+
+    .detent-switch[aria-checked="false"] .detent-label-off {
+      color: #070708;
+    }
+
+    .detent-switch[aria-checked="true"] .detent-label-on {
+      color: #070708;
+    }
+
+    .detent-thumb {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 35px;
+      height: 24px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #d4d4d8 0%, #a1a1aa 100%);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+      transform: translateX(0);
+      transition: transform 0.28s var(--ease-detent), background 0.22s var(--ease-smooth);
+    }
+
+    .detent-switch[aria-checked="true"] .detent-thumb {
+      transform: translateX(35px);
+      background: linear-gradient(180deg, #ffffff 0%, #e4e4e7 100%);
+      box-shadow: 0 2px 7px rgba(0, 0, 0, 0.65), inset 0 1px 0 #ffffff;
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      display: none;
+      padding: 40px 20px;
+      text-align: center;
+      border-radius: 12px;
+      border: 1px dashed var(--border-hairline);
+      color: var(--ink-secondary);
+      font-size: 13px;
+    }
+
+    .empty-state.visible {
+      display: block;
+    }
+
+    /* ==========================================================================
+       7. SUBTLE STATUS TOAST
+       ========================================================================== */
+    .status-toast {
+      position: fixed;
+      bottom: 24px;
+      right: 32px;
+      z-index: 60;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 15px;
+      border-radius: 999px;
+      background: var(--surface-popover);
+      border: 1px solid var(--border-hover);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.8), var(--highlight-top);
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--ink-primary);
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+      transition: opacity 0.2s var(--ease-smooth), transform 0.25s var(--ease-detent);
+    }
+
+    .status-toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .toast-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--ink-primary);
+    }
+
+    /* ==========================================================================
+       8. RESPONSIVE ADAPTATION
+       ========================================================================== */
+    @media (max-width: 900px) {
+      .topbar {
+        padding: 18px 20px;
+      }
+      .hero {
+        padding: 28px 20px 30px;
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .workspace {
+        padding: 0 20px 56px;
+        grid-template-columns: 1fr;
+      }
+      .sidebar {
+        padding: 18px 0 14px;
+        border-right: 0;
+        border-bottom: 1px solid var(--border-hairline);
+      }
+      .category-list {
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .category-indicator {
+        display: none;
+      }
+      .category-btn {
+        width: auto;
+        height: 32px;
+        padding: 0 12px;
+        gap: 8px;
+        border: 1px solid transparent;
+      }
+      .category-btn.active {
+        border-color: var(--border-hover);
+      }
+      .content-pane {
+        padding: 20px 0 0;
+      }
+      .tweaks-grid {
+        grid-template-columns: 1fr;
+      }
+      .search-box {
+        width: 100%;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .rain-streak {
+        animation: none !important;
+      }
+    }
+
+    /* ==========================================================================
+       9. LARPTWEAKS ADDITIONS — ENGINE STATES, LOGO, MODAL, SKELETON
+       ========================================================================== */
+    .brand-logo {
+      width: 22px;
+      height: 22px;
+      object-fit: contain;
+      filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.18));
+    }
+
+    .engine-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--ink-muted);
+      box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.35);
+    }
+
+    .engine-dot.live {
+      background: #d8d8dc;
+      animation: enginePulse 2.6s ease-in-out infinite;
+    }
+
+    @keyframes enginePulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.22); }
+      50% { box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.03); }
+    }
+
+    .topbar-meta .meta-sep {
+      color: rgba(255, 255, 255, 0.14);
+    }
+
+    /* Card source + requirement tags */
+    .source-tag {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      padding: 1px 6px;
+      border-radius: 4px;
+      border: 1px solid var(--border-hairline);
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .req-tag {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink-secondary);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .req-tag::before {
+      content: '';
+      width: 3px;
+      height: 3px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.5);
+    }
+
+    /* Technical drawer body */
+    .drawer-summary {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .drawer-row {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      align-items: stretch;
+    }
+
+    .drawer-key {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      padding-top: 1px;
+    }
+
+    .drawer-val {
+      color: var(--ink-secondary);
+      overflow-wrap: anywhere;
+      font-size: 11px;
+      line-height: 1.55;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .drawer-val strong {
+      color: var(--ink-primary);
+      font-weight: 500;
+    }
+
+    .drawer-count {
+      font-size: 10.5px;
+      color: var(--ink-muted);
+      padding-top: 2px;
+      border-top: 1px solid var(--border-hairline);
+      margin-top: 2px;
+    }
+
+    /* Switch busy state */
+    .detent-switch[data-busy="true"] {
+      opacity: 0.55;
+      pointer-events: none;
+    }
+
+    .detent-switch[data-busy="true"] .detent-thumb {
+      animation: thumbPulse 1s ease-in-out infinite;
+    }
+
+    @keyframes thumbPulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.45; }
+    }
+
+    .tweak-card[data-state="unknown"] .state-label {
+      color: var(--ink-muted);
+    }
+
+    /* Skeleton */
+    .skeleton-card {
+      border-radius: 12px;
+      border: 1px solid var(--border-hairline);
+      background: linear-gradient(100deg, rgba(255,255,255,0.015) 20%, rgba(255,255,255,0.045) 38%, rgba(255,255,255,0.015) 56%);
+      background-size: 220% 100%;
+      animation: shimmer 1.5s linear infinite;
+      min-height: 168px;
+    }
+
+    @keyframes shimmer {
+      0% { background-position: 120% 0; }
+      100% { background-position: -120% 0; }
+    }
+
+    /* Confirm modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background: rgba(4, 4, 6, 0.72);
+      backdrop-filter: blur(6px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s var(--ease-smooth);
+    }
+
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal {
+      width: min(440px, 100%);
+      border-radius: 14px;
+      background: var(--surface-popover);
+      border: 1px solid var(--border-hover);
+      box-shadow: 0 32px 80px rgba(0, 0, 0, 0.9), var(--highlight-top);
+      padding: 22px 22px 18px;
+      transform: translateY(8px) scale(0.985);
+      transition: transform 0.26s var(--ease-detent);
+    }
+
+    .modal-backdrop.open .modal {
+      transform: translateY(0) scale(1);
+    }
+
+    .modal-eyebrow {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      margin-bottom: 8px;
+    }
+
+    .modal-title {
+      margin: 0 0 8px;
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+
+    .modal-text {
+      margin: 0 0 14px;
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: var(--ink-secondary);
+    }
+
+    .modal-list {
+      max-height: 168px;
+      overflow-y: auto;
+      margin: 0 0 16px;
+      padding: 10px 12px;
+      border-radius: 9px;
+      background: var(--surface-recessed);
+      border: 1px solid var(--border-hairline);
+      font-size: 11.5px;
+      color: var(--ink-secondary);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .modal-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .btn-ghost {
+      height: 34px;
+      padding: 0 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border-hairline);
+      background: transparent;
+      color: var(--ink-secondary);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.16s var(--ease-smooth);
+    }
+
+    .btn-ghost:hover {
+      color: var(--ink-primary);
+      border-color: var(--border-hover);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .btn-solid {
+      height: 34px;
+      padding: 0 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      background: linear-gradient(180deg, #ffffff, #e4e4e7);
+      color: #070708;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s var(--ease-detent), background 0.18s ease;
+    }
+
+    .btn-solid:active {
+      transform: scale(0.97);
+    }
+
+    /* Demo banner */
+    .demo-banner {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 10px 40px 0;
+      font-size: 12px;
+      color: var(--ink-secondary);
+    }
+
+    .demo-banner.show {
+      display: flex;
+    }
+
+    .demo-banner strong {
+      color: var(--ink-primary);
+      font-weight: 600;
+    }
+
+    /* Slim scrollbars */
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255, 255, 255, 0.16) transparent;
+    }
+
+    *::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+
+    *::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: 999px;
+      border: 2px solid transparent;
+      background-clip: content-box;
+    }
+
+    *::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .grid-count {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .load-more {
+      grid-column: 1 / -1;
+      display: flex;
+      justify-content: center;
+      padding: 10px 0 0;
+    }
+
+    /* ==========================================================================
+       10. CUSTOM SHELL BAR (WEBVIEW2 HOST) + RESIZE ZONES
+       ========================================================================== */
+    .shellbar {
+      position: sticky;
+      top: 0;
+      z-index: 45;
+      height: 44px;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 12px;
+      padding: 0 8px 0 14px;
+      background: rgba(7, 7, 8, 0.82);
+      backdrop-filter: blur(14px) saturate(120%);
+      border-bottom: 1px solid var(--border-hairline);
+      user-select: none;
+    }
+
+    .sb-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .sb-brand {
+      width: 22px;
+      height: 22px;
+      object-fit: contain;
+      filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.15));
+    }
+
+    .sb-name {
+      font-size: 12.5px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      color: var(--ink-primary);
+    }
+
+    .sb-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-left: 10px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border-hairline);
+      background: rgba(255, 255, 255, 0.025);
+      font-size: 10.5px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+    }
+
+    .sb-title {
+      font-size: 11.5px;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      text-transform: lowercase;
+      color: var(--ink-muted);
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .sb-right {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 2px;
+    }
+
+    .sb-ctl {
+      width: 40px;
+      height: 30px;
+      display: grid;
+      place-items: center;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--ink-secondary);
+      cursor: pointer;
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+
+    .sb-ctl:hover {
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--ink-primary);
+    }
+
+    .sb-ctl.close:hover {
+      background: #c42b1c;
+      color: #fff;
+    }
+
+    .sb-ctl svg {
+      width: 13px;
+      height: 13px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.35;
+      stroke-linecap: round;
+    }
+
+    body:not(.shell) .sb-ctl { display: none; }
+
+    .rz { position: fixed; z-index: 80; }
+    .rz-n { top: 0; left: 8px; right: 8px; height: 5px; cursor: ns-resize; }
+    .rz-s { bottom: 0; left: 8px; right: 8px; height: 5px; cursor: ns-resize; }
+    .rz-w { top: 8px; bottom: 8px; left: 0; width: 5px; cursor: ew-resize; }
+    .rz-e { top: 8px; bottom: 8px; right: 0; width: 5px; cursor: ew-resize; }
+    .rz-nw { top: 0; left: 0; width: 10px; height: 10px; cursor: nwse-resize; }
+    .rz-ne { top: 0; right: 0; width: 10px; height: 10px; cursor: nesw-resize; }
+    .rz-sw { bottom: 0; left: 0; width: 10px; height: 10px; cursor: nesw-resize; }
+    .rz-se { bottom: 0; right: 0; width: 10px; height: 10px; cursor: nwse-resize; }
+    body:not(.shell) .rz { display: none; }
+
+    /* ==========================================================================
+       11. STICKY RAIL + DASHBOARD
+       ========================================================================== */
+    .sidebar {
+      position: sticky;
+      top: 44px;
+      align-self: start;
+      max-height: calc(100vh - 44px);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+
+    .dash {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .dash-hero {
+      display: grid;
+      grid-template-columns: 176px minmax(0, 1fr);
+      gap: 20px;
+      align-items: center;
+      border-radius: 14px;
+      border: 1px solid var(--border-hairline);
+      background:
+        radial-gradient(ellipse 70% 120% at 12% 0%, rgba(255, 255, 255, 0.06), rgba(7, 7, 8, 0) 62%),
+        var(--surface-card);
+      box-shadow: var(--highlight-top);
+      padding: 22px 24px;
+    }
+
+    .ring-wrap {
+      position: relative;
+      width: 168px;
+      height: 168px;
+      display: grid;
+      place-items: center;
+    }
+
+    .ring-wrap svg {
+      transform: rotate(-90deg);
+      width: 168px;
+      height: 168px;
+    }
+
+    .ring-track { stroke: rgba(255, 255, 255, 0.07); }
+    .ring-fill { stroke: url(#ringGrad); stroke-linecap: round; transition: stroke-dashoffset 0.8s var(--ease-detent); }
+
+    .ring-label {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-content: center;
+      text-align: center;
+    }
+
+    .ring-score {
+      font-size: 40px;
+      font-weight: 600;
+      letter-spacing: -0.04em;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ring-score span {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      margin-left: 2px;
+    }
+
+    .ring-caption {
+      margin-top: 6px;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    .dash-headline h2 {
+      margin: 0 0 6px;
+      font-size: 26px;
+      font-weight: 500;
+      letter-spacing: -0.03em;
+    }
+
+    .dash-headline h2 em {
+      font-family: var(--font-display);
+      font-style: italic;
+      font-weight: 400;
+    }
+
+    .dash-headline p {
+      margin: 0;
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: var(--ink-secondary);
+      max-width: 520px;
+    }
+
+    .dash-headline strong { color: var(--ink-primary); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+    .dash-stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .stat-card {
+      border-radius: 12px;
+      border: 1px solid var(--border-hairline);
+      background: var(--surface-card);
+      box-shadow: var(--highlight-top);
+      padding: 14px 16px 12px;
+    }
+
+    .stat-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    .stat-value {
+      margin-top: 8px;
+      font-size: 27px;
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-value small {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      margin-left: 3px;
+    }
+
+    .stat-bar {
+      margin-top: 10px;
+      height: 3px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.07);
+      overflow: hidden;
+    }
+
+    .stat-bar i {
+      display: block;
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #6f6f76, #f2f2f5);
+      transition: width 0.5s var(--ease-smooth);
+    }
+
+    .dash-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      gap: 16px;
+    }
+
+    .panel {
+      border-radius: 12px;
+      border: 1px solid var(--border-hairline);
+      background: var(--surface-card);
+      box-shadow: var(--highlight-top);
+      padding: 18px 20px;
+      min-width: 0;
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .panel-title {
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    .panel-note {
+      font-size: 11px;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kv {
+      display: grid;
+      grid-template-columns: 96px minmax(0, 1fr);
+      gap: 8px 12px;
+      font-size: 12px;
+    }
+
+    .kv dt {
+      color: var(--ink-muted);
+      font-weight: 500;
+    }
+
+    .kv dd {
+      margin: 0;
+      color: var(--ink-primary);
+      overflow-wrap: anywhere;
+    }
+
+    .kv dd span {
+      display: block;
+      color: var(--ink-muted);
+      font-size: 11px;
+      margin-top: 1px;
+    }
+
+    .vendor-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      border: 1px solid var(--border-hover);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink-secondary);
+      margin-left: 6px;
+      vertical-align: 1px;
+    }
+
+    .cat-bars { display: flex; flex-direction: column; gap: 9px; }
+
+    .cat-bar-row {
+      display: grid;
+      grid-template-columns: 92px minmax(0, 1fr) 52px;
+      align-items: center;
+      gap: 10px;
+      font-size: 11.5px;
+      color: var(--ink-secondary);
+    }
+
+    .cat-bar-row b { color: var(--ink-primary); font-weight: 500; }
+
+    .cat-bar-track {
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      overflow: hidden;
+    }
+
+    .cat-bar-track i {
+      display: block;
+      height: 100%;
+      background: rgba(255, 255, 255, 0.62);
+      border-radius: 999px;
+    }
+
+    .cat-bar-pct {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink-muted);
+      font-size: 11px;
+    }
+
+    .showcase {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      padding: 18px 20px;
+      border-radius: 12px;
+      border: 1px solid var(--border-hairline);
+      background:
+        radial-gradient(ellipse 60% 160% at 90% 0%, rgba(255, 255, 255, 0.05), rgba(7, 7, 8, 0) 60%),
+        var(--surface-card);
+      box-shadow: var(--highlight-top);
+    }
+
+    .showcase-num {
+      font-size: 46px;
+      font-weight: 600;
+      letter-spacing: -0.045em;
+      line-height: 0.95;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .showcase-copy {
+      font-size: 12px;
+      line-height: 1.55;
+      color: var(--ink-secondary);
+    }
+
+    .showcase-copy strong { color: var(--ink-primary); font-weight: 600; }
+
+    .hw-match {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 28px;
+      padding: 0 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border-hover);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--ink-secondary);
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.16s var(--ease-smooth);
+    }
+
+    .hw-match:hover { color: var(--ink-primary); border-color: var(--border-active); }
+
+    .hw-match.off { opacity: 0.55; }
+
+    .install-btn {
+      height: 30px;
+      padding: 0 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      background: linear-gradient(180deg, #ffffff, #e4e4e7);
+      color: #070708;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s var(--ease-detent);
+    }
+
+    .install-btn:active { transform: scale(0.97); }
+    .install-btn[disabled] { opacity: 0.5; pointer-events: none; }
+
+    @media (max-width: 1100px) {
+      .dash-grid { grid-template-columns: 1fr; }
+      .dash-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .dash-hero { grid-template-columns: 1fr; }
+      .ring-wrap { margin: 0 auto; }
+    }
+
+    /* ==========================================================================
+       12. SHELL BADGE, DASHBOARD WIRING, INSTALL CARDS
+       ========================================================================== */
+    .sb-badge {
+      display: inline-flex;
+      align-items: center;
+      height: 20px;
+      padding: 0 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border-hairline);
+      background: rgba(255, 255, 255, 0.03);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--ink-secondary);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .sb-wordmark {
+      font-family: var(--font-sans);
+      font-style: normal;
+      font-size: 12.5px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      color: var(--ink-primary);
+    }
+
+    .dash { display: none; }
+    .dash.show { display: flex; }
+
+    .toolbar.hide,
+    .tweaks-grid.hide { display: none; }
+
+    .dash-cta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .score-split {
+      display: flex;
+      gap: 22px;
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-hairline);
+    }
+
+    .score-split div { display: flex; flex-direction: column; gap: 2px; }
+
+    .score-split b {
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink-primary);
+    }
+
+    .score-split span {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    .cat-bars { gap: 7px; }
+
+    .cat-note {
+      margin: -4px 0 16px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border-hairline);
+      background: rgba(255, 255, 255, 0.025);
+      font-size: 12px;
+      line-height: 1.5;
+      color: var(--ink-secondary);
+    }
+
+    .cat-note strong { color: var(--ink-primary); font-weight: 600; }
+
+    .cat-bar-row { grid-template-columns: 88px minmax(0, 1fr) 56px; }
+
+    .stat-note {
+      max-width: 58%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      text-transform: none;
+      letter-spacing: 0;
+      font-size: 10.5px;
+      color: var(--ink-muted);
+      font-variant-numeric: normal;
+    }
+
+    .stat-card.dim .stat-value { color: var(--ink-muted); }
+
+    .tweak-card.installer .card-footer { align-items: center; }
+
+    /* dashboard panels inherit the optimization-card hover motion */
+    .dash-hero,
+    .stat-card,
+    .panel,
+    .showcase {
+      position: relative;
+      transform: perspective(1200px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+      transform-style: preserve-3d;
+      transition: transform 0.34s var(--ease-smooth), border-color 0.2s ease;
+      will-change: transform;
+    }
+
+    .dash-hero::after,
+    .stat-card::after,
+    .panel::after,
+    .showcase::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      opacity: 0;
+      background: radial-gradient(340px circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, 0.075), transparent 62%);
+      transition: opacity 0.25s ease;
+      z-index: 2;
+    }
+
+    .dash-hero:hover::after,
+    .stat-card:hover::after,
+    .panel:hover::after,
+    .showcase:hover::after { opacity: 1; }
+
+    .dash-hero.is-tilting,
+    .stat-card.is-tilting,
+    .panel.is-tilting,
+    .showcase.is-tilting {
+      transition: transform 0.06s linear, border-color 0.2s ease;
+    }
+
+    .stat-card:hover,
+    .panel:hover { border-color: var(--border-hover); }
+
+    .installer-tag {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink-secondary);
+      padding: 1px 6px;
+      border-radius: 4px;
+      border: 1px solid var(--border-hover);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    @media (max-width: 900px) {
+      .sidebar {
+        position: static;
+        max-height: none;
+        overflow: visible;
+        top: auto;
+      }
+      .dash-stats { grid-template-columns: 1fr; }
+      .dash-hero { padding: 18px; }
+      .score-split { gap: 14px; flex-wrap: wrap; }
+      .sb-title { display: none; }
+      .sb-status { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient-wash" aria-hidden="true"></div>
+  <div class="film-grain" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <header class="shellbar" id="shellbar">
+      <div class="sb-left">
+        <img class="sb-brand" src="data:image/png;base64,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" alt="" aria-hidden="true" />
+      </div>
+      <div class="sb-title" id="sb-title"><span class="sb-wordmark">larptweaks</span></div>
+      <div class="sb-right">
+        <button class="sb-ctl" type="button" data-win="min" aria-label="Minimize">
+          <svg viewBox="0 0 12 12"><path d="M2 6h8" /></svg>
+        </button>
+        <button class="sb-ctl" type="button" data-win="max" aria-label="Maximize">
+          <svg viewBox="0 0 12 12" id="max-glyph"><rect x="2.4" y="2.4" width="7.2" height="7.2" rx="1.2" /></svg>
+        </button>
+        <button class="sb-ctl close" type="button" data-win="close" aria-label="Close">
+          <svg viewBox="0 0 12 12"><path d="M2.6 2.6l6.8 6.8M9.4 2.6l-6.8 6.8" /></svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="rz rz-n" data-rz="top"></div>
+    <div class="rz rz-s" data-rz="bottom"></div>
+    <div class="rz rz-w" data-rz="left"></div>
+    <div class="rz rz-e" data-rz="right"></div>
+    <div class="rz rz-nw" data-rz="topleft"></div>
+    <div class="rz rz-ne" data-rz="topright"></div>
+    <div class="rz rz-sw" data-rz="bottomleft"></div>
+    <div class="rz rz-se" data-rz="bottomright"></div>
+
+    <div class="demo-banner" id="demo-banner">
+      <span class="badge-pill">DEMO</span>
+      <span><strong>Engine offline.</strong> This is a static preview of the catalog. Run <strong>Larptweaks.cmd</strong> to apply anything for real.</span>
+    </div>
+
+    <!-- Hero Greeting & Primary Action -->
+    <section class="hero">
+      <div>
+        <div class="breadcrumb">
+          <span class="breadcrumb-dot"></span>
+          <span id="breadcrumb-label">Optimizations</span>
+        </div>
+        <h1 class="hero-title">Welcome Back, <em id="hero-user">there</em></h1>
+        <p id="hero-subtitle" class="hero-subtitle">
+          <strong id="cat-total-count">0</strong> tweaks in this category, <strong id="cat-active-count">0</strong> currently active. Every change is backed up before it is written.
+        </p>
+      </div>
+
+      <div class="apply-wrap" id="apply-wrap">
+        <button
+          id="apply-trigger"
+          class="apply-trigger"
+          type="button"
+          aria-expanded="false"
+          aria-controls="apply-popover"
+        >
+          <span id="apply-trigger-label">Auto apply</span>
+          <span id="queued-count-chip" class="apply-count-chip">0</span>
+          <svg class="apply-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
+        </button>
+
+        <div id="apply-popover" class="apply-popover" role="dialog" aria-label="Auto apply presets">
+          <div class="popover-header">
+            <span>Auto apply</span>
+            <span id="popover-total-label">0 pending</span>
+          </div>
+
+          <div class="popover-section-label">Preset</div>
+          <div id="tier-grid" class="tier-grid" role="radiogroup" aria-label="Preset strength"></div>
+          <p id="tier-blurb" class="tier-blurb"></p>
+
+          <div class="popover-section-label">
+            <span>Keep installed</span>
+            <span class="popover-section-note">skipped by the batch</span>
+          </div>
+          <div id="keep-grid" class="keep-grid"></div>
+
+          <div id="popover-list" class="popover-list">
+            <div class="popover-empty">Nothing to apply.</div>
+          </div>
+
+          <div id="popover-progress-track" class="popover-progress-track">
+            <div id="popover-progress-fill" class="popover-progress-fill"></div>
+          </div>
+
+          <div class="popover-actions">
+            <button id="commit-btn" class="btn-commit" type="button">Auto apply</button>
+            <button id="reset-all-btn" class="btn-reset-all" type="button">Revert applied</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="rule-full"></div>
+
+    <!-- Two-Column Workspace -->
+    <div class="workspace">
+      <!-- Left Categories Rail -->
+      <aside class="sidebar" aria-label="Tweak categories">
+        <div class="sidebar-heading">CATEGORIES</div>
+        <div id="category-list" class="category-list">
+          <div id="category-indicator" class="category-indicator" aria-hidden="true"></div>
+        </div>
+      </aside>
+
+      <!-- Right Tweaks Grid -->
+      <main class="content-pane">
+        <section class="dash" id="dash-view" aria-label="System dashboard">
+          <div class="dash-hero">
+            <div class="ring-wrap">
+              <svg viewBox="0 0 168 168" aria-hidden="true">
+                <defs>
+                  <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#6f6f76" />
+                    <stop offset="100%" stop-color="#f2f2f5" />
+                  </linearGradient>
+                </defs>
+                <circle class="ring-track" cx="84" cy="84" r="70" fill="none" stroke-width="7" />
+                <circle class="ring-fill" id="ring-fill" cx="84" cy="84" r="70" fill="none" stroke-width="7"
+                        stroke-dasharray="439.82" stroke-dashoffset="439.82" />
+              </svg>
+              <div class="ring-label">
+                <div class="ring-score"><span id="score-num">0</span><span>/100</span></div>
+                <div class="ring-caption" id="score-grade">reading</div>
+              </div>
+            </div>
+
+            <div class="dash-headline">
+              <h2>your machine, <em id="score-word">reading</em>.</h2>
+              <p id="score-copy">Scanning hardware and live registry state…</p>
+              <div class="dash-cta">
+                <button class="install-btn" id="dash-tune-btn" type="button">Tune the rest</button>
+                <button class="hw-match" id="dash-vendor-btn" type="button">Hardware match</button>
+              </div>
+              <div class="score-split">
+                <div><b id="split-rec">0%</b><span>recommended</span></div>
+                <div><b id="split-cov">0%</b><span>coverage</span></div>
+                <div><b id="split-hw">0</b><span>hardware tweaks</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="dash-stats">
+            <article class="stat-card" id="stat-cpu">
+              <div class="stat-top"><span>CPU</span><span class="stat-note" id="cpu-note">—</span></div>
+              <div class="stat-value"><span id="cpu-val">—</span><small>%</small></div>
+              <div class="stat-bar"><i id="cpu-bar"></i></div>
+            </article>
+            <article class="stat-card" id="stat-gpu">
+              <div class="stat-top"><span>GPU</span><span class="stat-note" id="gpu-note">—</span></div>
+              <div class="stat-value"><span id="gpu-val">—</span><small>%</small></div>
+              <div class="stat-bar"><i id="gpu-bar"></i></div>
+            </article>
+            <article class="stat-card" id="stat-ram">
+              <div class="stat-top"><span>Memory</span><span class="stat-note" id="ram-note">—</span></div>
+              <div class="stat-value"><span id="ram-val">—</span><small id="ram-unit">GB</small></div>
+              <div class="stat-bar"><i id="ram-bar"></i></div>
+            </article>
+            <article class="stat-card" id="stat-disk">
+              <div class="stat-top"><span>Disk C:</span><span class="stat-note" id="disk-note">—</span></div>
+              <div class="stat-value"><span id="disk-val">—</span><small id="disk-unit">GB free</small></div>
+              <div class="stat-bar"><i id="disk-bar"></i></div>
+            </article>
+          </div>
+
+          <div class="dash-grid">
+            <div class="panel">
+              <div class="panel-head">
+                <span class="panel-title">This machine</span>
+                <span class="panel-note" id="hw-note">detected</span>
+              </div>
+              <dl class="kv" id="hw-list"></dl>
+            </div>
+            <div class="panel">
+              <div class="panel-head">
+                <span class="panel-title">Category coverage</span>
+                <span class="panel-note" id="cov-note">0 applied</span>
+              </div>
+              <div class="cat-bars" id="cat-bars"></div>
+            </div>
+          </div>
+
+          <div class="showcase">
+            <div class="showcase-num" id="free-num">0</div>
+            <div class="showcase-copy">
+              <strong>free tweaks. no account, no paywall, no upsell.</strong><br />
+              <span id="free-sub">Every registry value, service and scheduled task is reversible.</span>
+            </div>
+          </div>
+        </section>
+
+        <div class="toolbar" id="toolbar">
+          <div class="filter-pills" role="group" aria-label="Filter tweaks">
+            <button class="filter-pill active" data-filter="ALL" type="button">All</button>
+            <button class="filter-pill" data-filter="REC" type="button">Recommended</button>
+            <button class="filter-pill" data-filter="ON" type="button">Applied</button>
+            <button class="filter-pill" data-filter="HIGH" type="button">High risk</button>
+          </div>
+          <button class="hw-match" id="vendor-chip" type="button">Hardware match</button>
+
+          <div class="search-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input id="search-input" class="search-input" type="search" placeholder="Search all 0 tweaks…" autocomplete="off" spellcheck="false" />
+          </div>
+        </div>
+
+        <div class="cat-note" id="cat-note" hidden></div>
+
+        <div id="tweaks-grid" class="tweaks-grid">
+          <div id="empty-state" class="empty-state">No tweaks match the active filter in this category.</div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Confirmation Modal -->
+  <div id="modal-backdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal">
+      <div class="modal-eyebrow" id="modal-eyebrow">Confirm</div>
+      <h2 class="modal-title" id="modal-title">Apply tweak</h2>
+      <p class="modal-text" id="modal-text"></p>
+      <div class="modal-list" id="modal-list" style="display:none"></div>
+      <div class="modal-actions">
+        <button class="btn-ghost" id="modal-cancel" type="button">Cancel</button>
+        <button class="btn-solid" id="modal-confirm" type="button">Apply</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Subtle Feedback Toast -->
+  <div id="status-toast" class="status-toast" role="status" aria-live="polite">
+    <span class="toast-dot"></span>
+    <span id="toast-text">Ready</span>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ======================================================================
+      // 1. CONFIG
+      // ======================================================================
+      const CATEGORIES = [
+        { id: 'dashboard', label: 'Dashboard' },
+        { id: 'optimize',   label: 'Optimize' },
+        { id: 'privacy',    label: 'Privacy' },
+        { id: 'debloat',    label: 'Debloat' },
+        { id: 'gaming',     label: 'Gaming' },
+        { id: 'network',    label: 'Network' },
+        { id: 'appearance', label: 'Appearance' },
+        { id: 'hardware',   label: 'Hardware' },
+        { id: 'security',   label: 'Security' },
+        { id: 'services',   label: 'Services' },
+        { id: 'updates',    label: 'Updates' },
+        { id: 'apps',       label: 'Apps' }
+      ];
+
+      const API = '';
+
+      const DEMO_CATALOG = [
+        { id: 'demo-menu-delay', name: 'Remove menu show delay', category: 'appearance', risk: 'low', recommended: true, description: 'Start and context flyouts open instantly instead of after 400 ms.', actions: [{ type: 'reg', hive: 'HKCU', path: 'Control Panel\\Desktop', name: 'MenuShowDelay', value: '0', kind: 'string' }] },
+        { id: 'demo-nagle', name: "Disable Nagle's algorithm", category: 'network', risk: 'low', recommended: true, description: 'Sends small packets immediately instead of waiting to coalesce them.', actions: [{ type: 'reg', hive: 'HKLM', path: 'SYSTEM\\CurrentControlSet\\Services\\Tcpip\\Parameters\\Interfaces', name: 'TcpAckFrequency', value: 1, kind: 'dword' }] },
+        { id: 'demo-hags', name: 'Enable Hardware Accelerated GPU Scheduling', category: 'gaming', risk: 'low', recommended: true, requiresReboot: true, description: 'Moves GPU memory scheduling from the CPU into the GPU driver.', actions: [{ type: 'reg', hive: 'HKLM', path: 'SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers', name: 'HwSchMode', value: 2, kind: 'dword' }] },
+        { id: 'demo-telemetry', name: 'Disable telemetry', category: 'privacy', risk: 'low', recommended: true, description: 'Sets the diagnostic data policy to the lowest level.', actions: [{ type: 'reg', hive: 'HKLM', path: 'SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection', name: 'AllowTelemetry', value: 0, kind: 'dword' }] },
+        { id: 'demo-diagtrack', name: 'Disable Connected User Experiences service', category: 'services', risk: 'medium', recommended: true, description: 'Stops the DiagTrack service that ships telemetry and app-insights data.', actions: [{ type: 'service', name: 'DiagTrack', startup: 'Disabled' }] },
+        { id: 'demo-faststartup', name: 'Disable Fast Startup', category: 'optimize', risk: 'low', recommended: true, requiresReboot: true, description: 'Forces a full cold boot instead of hybrid hibernation.', actions: [{ type: 'reg', hive: 'HKLM', path: 'SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Power', name: 'HiberbootEnabled', value: 0, kind: 'dword' }] },
+        { id: 'demo-defender', name: 'Disable Defender real-time protection', category: 'security', risk: 'high', recommended: false, description: 'Turns off live malware scanning. Only if you run another AV.', actions: [{ type: 'ps', script: 'Set-MpPreference -DisableRealtimeMonitoring $true' }] },
+        { id: 'demo-widgets', name: 'Disable Widgets board', category: 'debloat', risk: 'low', recommended: true, requiresExplorer: true, description: 'Removes the Widgets button, feed and lock-screen widgets.', actions: [{ type: 'reg', hive: 'HKLM', path: 'SOFTWARE\\Policies\\Microsoft\\Dsh', name: 'AllowNewsAndInterests', value: 0, kind: 'dword' }] },
+        { id: 'demo-tdr', name: 'Disable GPU timeout detection', category: 'hardware', risk: 'high', recommended: false, requiresReboot: true, description: 'Stops Windows resetting a hung GPU after 2 seconds.', actions: [{ type: 'reg', hive: 'HKLM', path: 'SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers', name: 'TdrLevel', value: 0, kind: 'dword' }] },
+        { id: 'demo-delivery', name: 'Disable Delivery Optimization', category: 'updates', risk: 'low', recommended: true, description: 'Stops Windows uploading update fragments to other PCs.', actions: [{ type: 'reg', hive: 'HKLM', path: 'SOFTWARE\\Policies\\Microsoft\\Windows\\DeliveryOptimization', name: 'DODownloadMode', value: 0, kind: 'dword' }] },
+        { id: 'demo-chrome', name: 'Google Chrome', category: 'apps', risk: 'low', recommended: false, description: 'Installs Chrome through winget.', actions: [{ type: 'cmd', command: 'winget install --id Google.Chrome' }] },
+        { id: 'demo-classic-menu', name: 'Use Classic Context Menu', category: 'appearance', risk: 'low', recommended: false, requiresExplorer: true, description: 'Restores the Windows 10 right-click menu with every option visible.', actions: [{ type: 'reg', hive: 'HKCU', path: 'SOFTWARE\\Classes\\CLSID\\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\\InprocServer32', name: '(default)', value: '', kind: 'string' }] }
+      ];
+
+      const state = {
+        catalog: [],
+        statuses: {},
+        system: null,
+        demo: false,
+        activeCategory: 'dashboard',
+        filter: 'ALL',
+        searchQuery: '',
+        popoverOpen: false,
+        committing: false,
+        tier: 'standard',
+        keeps: { store: true, xbox: true, edge: true, onedrive: true },
+        shown: 0,
+        showAllVendors: false,
+        stats: null,
+        statsTimer: null
+      };
+
+      const dom = {
+        categoryList: document.getElementById('category-list'),
+        categoryIndicator: document.getElementById('category-indicator'),
+        tweaksGrid: document.getElementById('tweaks-grid'),
+        emptyState: document.getElementById('empty-state'),
+        catTotalCount: document.getElementById('cat-total-count'),
+        catActiveCount: document.getElementById('cat-active-count'),
+        queuedCountChip: document.getElementById('queued-count-chip'),
+        applyWrap: document.getElementById('apply-wrap'),
+        applyTrigger: document.getElementById('apply-trigger'),
+        applyPopover: document.getElementById('apply-popover'),
+        popoverList: document.getElementById('popover-list'),
+        popoverTotalLabel: document.getElementById('popover-total-label'),
+        tierGrid: document.getElementById('tier-grid'),
+        tierBlurb: document.getElementById('tier-blurb'),
+        keepGrid: document.getElementById('keep-grid'),
+        progressTrack: document.getElementById('popover-progress-track'),
+        progressFill: document.getElementById('popover-progress-fill'),
+        commitBtn: document.getElementById('commit-btn'),
+        resetAllBtn: document.getElementById('reset-all-btn'),
+        searchInput: document.getElementById('search-input'),
+        filterPills: Array.from(document.querySelectorAll('.filter-pill')),
+        toast: document.getElementById('status-toast'),
+        toastText: document.getElementById('toast-text'),
+        engineDot: document.getElementById('engine-dot'),
+        engineText: document.getElementById('engine-text'),
+        catalogBadge: document.getElementById('catalog-badge'),
+        demoBanner: document.getElementById('demo-banner'),
+        breadcrumb: document.getElementById('breadcrumb-label'),
+        heroUser: document.getElementById('hero-user'),
+        toolbar: document.getElementById('toolbar'),
+        vendorChip: document.getElementById('vendor-chip'),
+        catNote: document.getElementById('cat-note'),
+        dashView: document.getElementById('dash-view'),
+        ringFill: document.getElementById('ring-fill'),
+        scoreNum: document.getElementById('score-num'),
+        scoreGrade: document.getElementById('score-grade'),
+        scoreWord: document.getElementById('score-word'),
+        scoreCopy: document.getElementById('score-copy'),
+        splitRec: document.getElementById('split-rec'),
+        splitCov: document.getElementById('split-cov'),
+        splitHw: document.getElementById('split-hw'),
+        hwList: document.getElementById('hw-list'),
+        hwNote: document.getElementById('hw-note'),
+        covNote: document.getElementById('cov-note'),
+        catBars: document.getElementById('cat-bars'),
+        freeNum: document.getElementById('free-num'),
+        freeSub: document.getElementById('free-sub'),
+        cpuVal: document.getElementById('cpu-val'),
+        cpuBar: document.getElementById('cpu-bar'),
+        cpuNote: document.getElementById('cpu-note'),
+        gpuVal: document.getElementById('gpu-val'),
+        gpuBar: document.getElementById('gpu-bar'),
+        gpuNote: document.getElementById('gpu-note'),
+        ramVal: document.getElementById('ram-val'),
+        ramBar: document.getElementById('ram-bar'),
+        ramNote: document.getElementById('ram-note'),
+        ramUnit: document.getElementById('ram-unit'),
+        diskVal: document.getElementById('disk-val'),
+        diskBar: document.getElementById('disk-bar'),
+        diskNote: document.getElementById('disk-note'),
+        diskUnit: document.getElementById('disk-unit'),
+        dashTuneBtn: document.getElementById('dash-tune-btn'),
+        dashVendorBtn: document.getElementById('dash-vendor-btn'),
+        modalBackdrop: document.getElementById('modal-backdrop'),
+        modalEyebrow: document.getElementById('modal-eyebrow'),
+        modalTitle: document.getElementById('modal-title'),
+        modalText: document.getElementById('modal-text'),
+        modalList: document.getElementById('modal-list'),
+        modalCancel: document.getElementById('modal-cancel'),
+        modalConfirm: document.getElementById('modal-confirm')
+      };
+
+      const categoryBtns = new Map();
+      const categoryCounts = new Map();
+      let cardNodes = new Map();
+      let toastTimer = null;
+
+      // ======================================================================
+      // 2. HELPERS
+      // ======================================================================
+      function esc(s) {
+        return String(s == null ? '' : s)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function setEngine(text, live) {
+        if (dom.engineText) dom.engineText.textContent = text;
+        if (dom.engineDot) dom.engineDot.classList.toggle('live', !!live);
+      }
+
+      function showToast(message) {
+        dom.toastText.textContent = message;
+        dom.toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => dom.toast.classList.remove('show'), 2600);
+      }
+
+      function riskLabel(risk) {
+        if (risk === 'high') return 'HIGH';
+        if (risk === 'medium') return 'MODERATE';
+        return 'SAFE';
+      }
+
+      function catLabel(id) {
+        const c = CATEGORIES.find(x => x.id === id);
+        return c ? c.label : id;
+      }
+
+      function statusOf(t) {
+        if (state.statuses[t.id] === 'on') return 'on';
+        return 'off';
+      }
+
+      function isApplied(t) {
+        return state.statuses[t.id] === 'on';
+      }
+
+      function summarizeTarget(t) {
+        const a = (t.actions || [])[0];
+        if (!a) return 'No action recorded';
+        if (a.type === 'reg') {
+          if (a.delete) return a.hive + '\\' + a.path + ' :: delete ' + a.name;
+          return a.hive + '\\' + a.path + ' :: ' + a.name + ' = ' + a.value;
+        }
+        if (a.type === 'service') return 'Service ' + a.name + ' → ' + (a.startup || 'Disabled');
+        if (a.type === 'task') return 'Scheduled task ' + a.name;
+        if (a.type === 'appx') return 'Package ' + a.package;
+        if (a.type === 'delete') return 'Delete ' + (a.paths || []).join(', ');
+        return (a.command || a.script || a.type || '').toString().slice(0, 220);
+      }
+
+      function summarizeRollback(t) {
+        const r = (t.revert || [])[0];
+        if (r) {
+          if (r.type === 'reg') {
+            if (r.delete) return 'Removes the value on revert; the previous state was backed up first.';
+            return 'Restores ' + r.name + ' = ' + r.value;
+          }
+          if (r.type === 'service') return 'Service ' + r.name + ' → ' + (r.startup || 'Manual');
+          if (r.type === 'task') return 'Re-enables ' + r.name;
+          return 'Runs the recorded rollback command.';
+        }
+        return 'Snapshot of the previous value is taken before applying.';
+      }
+
+      function actionCount(t) {
+        return (t.actions || []).length + (t.revert || []).length;
+      }
+
+      function gpuVendors() {
+        return (state.system && state.system.vendors) ? state.system.vendors : [];
+      }
+
+      function applicable(t) {
+        if (!t.vendor) return true;
+        if (state.showAllVendors) return true;
+        const v = gpuVendors();
+        if (!v.length) return true;
+        return v.indexOf(t.vendor) !== -1;
+      }
+
+      function vendorName(v) {
+        return v === 'nvidia' ? 'NVIDIA' : v === 'amd' ? 'AMD' : v === 'intel' ? 'Intel' : v;
+      }
+
+      // ---------------------------------------------------------------------
+      // Auto apply presets
+      // ---------------------------------------------------------------------
+      const AUTO_TIERS = [
+        {
+          id: 'light',
+          label: 'Light',
+          blurb: 'Surface only: appearance, privacy and gaming toggles. No packages removed, no services stopped, no reboot.'
+        },
+        {
+          id: 'standard',
+          label: 'Standard',
+          blurb: 'The curated recommended set. Removes bloat, quiets telemetry, tunes gaming and power. Leaves drivers and security alone.'
+        },
+        {
+          id: 'heavy',
+          label: 'Heavy',
+          blurb: 'Standard plus the aggressive performance levers: core parking off, MSI mode, PCIe power saving off, timer tick, Hone power plan.'
+        },
+        {
+          id: 'extreme',
+          label: 'Extreme',
+          blurb: 'Heavy plus the high-risk entries that stay out of every other preset, including firmware startup and security notifications.'
+        }
+      ];
+
+      // Perf levers that are deliberately not flagged recommended (aggressive or vendor-specific).
+      const AUTO_AGGRESSIVE = new Set([
+        'hw-disable-core-parking',
+        'av-msi-mode-gpu',
+        'winhance-pci-link-state-power-management',
+        'gaming-disable-hpet',
+        'av-ulps-off',
+        'hw-nvidia-hdaudio-d3cold',
+        'hone-power-plan-v5',
+        'atom-global-timer-resolution',
+        'atom-gpu-runme',
+        'atom-amd-extra-settings',
+        'atom-amd-gpu-optimizer',
+        'atom-nvidia-gpu-optimizer',
+        'atom-amd-ulps-off'
+      ]);
+
+      const KEEP_GROUPS = [
+        { id: 'store',    label: 'Microsoft Store',   match: t => /windows-app-store/i.test(t.id) },
+        { id: 'xbox',     label: 'Xbox / Game Pass',  match: t => /xbox/i.test(t.id) || hasAppx(t, /xbox/i) },
+        { id: 'edge',     label: 'Microsoft Edge',    match: t => /windows-app-edge|edge-game-assist/i.test(t.id) },
+        { id: 'onedrive', label: 'OneDrive',          match: t => /onedrive/i.test(t.id) },
+        { id: 'copilot',  label: 'Copilot',           match: t => /copilot/i.test(t.id) },
+        { id: 'widgets',  label: 'Widgets',           match: t => /widget/i.test(t.id) },
+        { id: 'phone',    label: 'Phone Link',        match: t => /phone-link|debloat-yourphone|opt-disable-phone-service/i.test(t.id) },
+        { id: 'teams',    label: 'Teams',             match: t => /teams/i.test(t.id) },
+        { id: 'office',   label: 'Office hub',        match: t => /officehub|office-actions/i.test(t.id) },
+        { id: 'bing',     label: 'Bing / news apps',  match: t => /^debloat-bing-|windows-app-bing/i.test(t.id) }
+      ];
+
+      function hasAppx(t, re) {
+        return (t.actions || []).some(a => a.type === 'appx' && re.test(a.package || ''));
+      }
+
+      function autoPrefsLoad() {
+        try {
+          const raw = localStorage.getItem('larptweaks.autoprefs');
+          if (!raw) return;
+          const saved = JSON.parse(raw);
+          if (saved && saved.keeps) state.keeps = Object.assign({}, state.keeps, saved.keeps);
+          if (saved && AUTO_TIERS.some(x => x.id === saved.tier)) state.tier = saved.tier;
+        } catch (err) { }
+      }
+
+      function autoPrefsSave() {
+        try {
+          localStorage.setItem('larptweaks.autoprefs', JSON.stringify({ tier: state.tier, keeps: state.keeps }));
+        } catch (err) { }
+      }
+
+      function keepExcluded(t) {
+        return KEEP_GROUPS.some(g => state.keeps[g.id] && g.match(t));
+      }
+
+      function autoBase(t) {
+        return !t.installOnly && applicable(t) && !isApplied(t) && !keepExcluded(t);
+      }
+
+      function tierAllows(tier, t) {
+        const rec = !!t.recommended;
+        if (tier === 'light') {
+          const soft = !(t.actions || []).some(a => a.type === 'appx' || a.type === 'service');
+          return rec && t.risk === 'low' && !t.requiresReboot && t.category !== 'debloat' && soft;
+        }
+        if (tier === 'standard') return rec && t.risk !== 'high';
+        if (tier === 'heavy') return (rec && t.risk !== 'high') || AUTO_AGGRESSIVE.has(t.id);
+        return rec || AUTO_AGGRESSIVE.has(t.id);
+      }
+
+      function autoQueue(tier) {
+        return state.catalog.filter(t => autoBase(t) && tierAllows(tier || state.tier, t));
+      }
+
+      function autoCount(tier) {
+        return state.catalog.filter(t => autoBase(t) && tierAllows(tier, t)).length;
+      }
+
+      function tierMeta(id) {
+        return AUTO_TIERS.find(x => x.id === id) || AUTO_TIERS[1];
+      }
+
+      function renderAutoTiers() {
+        dom.tierGrid.textContent = '';
+        AUTO_TIERS.forEach(tier => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'tier-btn' + (tier.id === state.tier ? ' active' : '');
+          btn.dataset.tier = tier.id;
+          btn.setAttribute('role', 'radio');
+          btn.setAttribute('aria-checked', String(tier.id === state.tier));
+          const name = document.createElement('span');
+          name.textContent = tier.label;
+          const count = document.createElement('span');
+          count.className = 'tier-count';
+          count.textContent = String(autoCount(tier.id));
+          btn.append(name, count);
+          dom.tierGrid.appendChild(btn);
+        });
+        dom.tierBlurb.textContent = tierMeta(state.tier).blurb;
+      }
+
+      function renderKeepGrid() {
+        dom.keepGrid.textContent = '';
+        KEEP_GROUPS.forEach(group => {
+          const label = document.createElement('label');
+          label.className = 'keep-item';
+          const box = document.createElement('input');
+          box.type = 'checkbox';
+          box.dataset.keep = group.id;
+          box.checked = !!state.keeps[group.id];
+          const text = document.createElement('span');
+          text.textContent = group.label;
+          label.append(box, text);
+          dom.keepGrid.appendChild(label);
+        });
+      }
+
+      function syncAutoPanel() {
+        const queue = autoQueue(state.tier);
+        dom.queuedCountChip.textContent = String(queue.length);
+        dom.popoverTotalLabel.textContent = queue.length + ' pending';
+        dom.commitBtn.textContent = 'Auto apply ' + queue.length;
+        renderAutoTiers();
+        renderKeepGrid();
+        syncPopoverList(queue);
+      }
+
+      function recommendedQueue() {
+        return autoQueue(state.tier);
+      }
+
+      function scoreInfo() {
+        const pool = state.catalog.filter(t => applicable(t) && !t.installOnly);
+        const rec = pool.filter(t => t.recommended && t.risk !== 'high');
+        const done = rec.filter(isApplied).length;
+        const appliedAll = pool.filter(isApplied).length;
+        const recPct = rec.length ? (done / rec.length) * 100 : 0;
+        const covPct = pool.length ? (appliedAll / pool.length) * 100 : 0;
+        const hwPool = pool.filter(t => t.vendor);
+        return {
+          pct: Math.round(recPct * 0.7 + covPct * 0.3),
+          recPct: Math.round(recPct),
+          covPct: Math.round(covPct),
+          done: done,
+          total: rec.length,
+          appliedAll: appliedAll,
+          pool: pool.length,
+          hwTotal: hwPool.length,
+          hwDone: hwPool.filter(isApplied).length
+        };
+      }
+
+      function fmtGb(v) {
+        return (Math.round(Number(v) * 10) / 10).toFixed(1);
+      }
+
+      function scoreGrade(pct) {
+        if (pct >= 90) return 'Dialed in';
+        if (pct >= 75) return 'Sharpened';
+        if (pct >= 50) return 'Tuned';
+        if (pct >= 25) return 'Warming up';
+        return 'Stock';
+      }
+
+      // ======================================================================
+      // 3. ENGINE PLUMBING
+      // ======================================================================
+      async function api(path, options) {
+        const res = await fetch(API + path, Object.assign({
+          headers: { 'Content-Type': 'application/json' }
+        }, options || {}));
+        if (!res.ok) throw new Error(path + ' → HTTP ' + res.status);
+        return res.json();
+      }
+
+      async function loadAll() {
+        const [catalog, stateRes] = await Promise.all([
+          api('/api/catalog'),
+          api('/api/state')
+        ]);
+        state.catalog = catalog.map(t => Object.assign({}, t, {
+          risk: (t.risk || 'low').toLowerCase()
+        }));
+        state.statuses = stateRes.statuses || {};
+        state.system = stateRes.system || null;
+        state.demo = false;
+      }
+
+      async function applyIds(ids, direction) {
+        if (state.demo) {
+          ids.forEach(id => { state.statuses[id] = direction === 'apply' ? 'on' : 'off'; });
+          return { demo: true };
+        }
+        return api(direction === 'apply' ? '/api/apply' : '/api/revert', {
+          method: 'POST',
+          body: JSON.stringify({ ids: ids })
+        });
+      }
+
+      // ======================================================================
+      // 4. RENDERING
+      // ======================================================================
+      function renderShell() {
+        const counts = {};
+        state.catalog.forEach(t => { counts[t.category] = (counts[t.category] || 0) + 1; });
+
+        CATEGORIES.forEach(cat => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'category-btn' + (cat.id === state.activeCategory ? ' active' : '');
+          btn.dataset.category = cat.id;
+
+          const label = document.createElement('span');
+          label.textContent = cat.label;
+
+          const count = document.createElement('span');
+          count.className = 'category-count';
+          count.textContent = String(counts[cat.id] || 0);
+
+          btn.append(label, count);
+          btn.addEventListener('click', () => setActiveCategory(cat.id));
+
+          dom.categoryList.appendChild(btn);
+          categoryBtns.set(cat.id, btn);
+          categoryCounts.set(cat.id, count);
+        });
+
+        if (dom.catalogBadge) dom.catalogBadge.textContent = state.catalog.length.toLocaleString() + ' tweaks';
+        dom.searchInput.placeholder = 'Search all ' + state.catalog.length + ' tweaks…';
+      }
+
+      function visibleTweaks() {
+        const q = state.searchQuery.trim().toLowerCase();
+        return state.catalog.filter(t => {
+          const inCat = q ? true : t.category === state.activeCategory;
+          if (!inCat) return false;
+          if (!applicable(t)) return false;
+
+          if (state.filter === 'REC' && !t.recommended) return false;
+          if (state.filter === 'ON' && !isApplied(t)) return false;
+          if (state.filter === 'HIGH' && t.risk !== 'high') return false;
+
+          if (q) {
+            const hay = (t.name + ' ' + (t.description || '') + ' ' + t.category + ' ' + (t.source || '')).toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+      }
+
+      function buildCard(t, index) {
+        const article = document.createElement('article');
+        article.className = 'tweak-card visible' + (isApplied(t) ? ' is-on' : '') + (t.installOnly ? ' installer' : '');
+        article.dataset.id = t.id;
+        article.dataset.state = statusOf(t);
+
+        const rain = document.createElement('div');
+        rain.className = 'card-rain-layer';
+        rain.setAttribute('aria-hidden', 'true');
+        for (let i = 0; i < 7; i++) {
+          const streak = document.createElement('span');
+          const hash = ((index * 37 + i * 73) % 100) / 100;
+          const duration = (5.8 + ((index + i * 19) % 45) / 10).toFixed(1);
+          const delay = -(((index * 13 + i * 29) % 65) / 10).toFixed(1);
+          streak.className = 'rain-streak' + (i % 3 === 0 ? ' wide' : '');
+          streak.style.left = Math.min(94, 8 + i * 13 + hash * 5).toFixed(1) + '%';
+          streak.style.setProperty('--rain-dur', duration + 's');
+          streak.style.animationDuration = duration + 's';
+          streak.style.animationDelay = delay + 's';
+          rain.appendChild(streak);
+        }
+
+        const specular = document.createElement('div');
+        specular.className = 'card-specular';
+        specular.setAttribute('aria-hidden', 'true');
+
+        const meta = document.createElement('div');
+        meta.className = 'card-meta-row';
+
+        const tags = document.createElement('div');
+        tags.className = 'card-tags';
+
+        const risk = document.createElement('span');
+        risk.className = 'risk-tag';
+        risk.dataset.risk = riskLabel(t.risk);
+        const pip = document.createElement('span');
+        pip.className = 'risk-pip';
+        risk.append(pip, document.createTextNode(riskLabel(t.risk)));
+        tags.appendChild(risk);
+
+        if (t.recommended) {
+          const rec = document.createElement('span');
+          rec.className = 'badge-pill badge-premium';
+          rec.textContent = 'PICK';
+          tags.appendChild(rec);
+        }
+
+        if (t.requiresReboot) {
+          const rq = document.createElement('span');
+          rq.className = 'req-tag';
+          rq.textContent = 'Reboot';
+          tags.appendChild(rq);
+        }
+
+        if (t.installOnly) {
+          const ins = document.createElement('span');
+          ins.className = 'installer-tag';
+          ins.textContent = 'INSTALLER';
+          tags.appendChild(ins);
+        }
+
+        const inspect = document.createElement('button');
+        inspect.type = 'button';
+        inspect.className = 'inspect-btn';
+        inspect.setAttribute('aria-expanded', 'false');
+        inspect.textContent = 'Details';
+        meta.append(tags, inspect);
+
+        const title = document.createElement('h2');
+        title.className = 'card-title';
+        title.textContent = t.name;
+
+        const desc = document.createElement('p');
+        desc.className = 'card-desc';
+        desc.textContent = t.description || 'No description recorded for this tweak.';
+
+        let visual = null;
+        if (t.id === 'larpt-logo-wallpaper') {
+          visual = document.createElement('figure');
+          visual.className = 'card-wallpaper';
+          const shot = document.createElement('img');
+          shot.src = 'ui/wallpaper-preview.jpg';
+          shot.alt = 'larptweaks wallpaper — centred mark on obsidian';
+          shot.width = 1280;
+          shot.height = 720;
+          shot.loading = 'lazy';
+          shot.decoding = 'async';
+          const cap = document.createElement('figcaption');
+          cap.textContent = '13 native sizes · 16:9 → 32:9';
+          visual.append(shot, cap);
+        }
+
+        const drawer = document.createElement('div');
+        drawer.className = 'drawer-collapse';
+        const drawerInner = document.createElement('div');
+        drawerInner.className = 'drawer-inner';
+        const drawerBox = document.createElement('div');
+        drawerBox.className = 'drawer-summary';
+        drawerBox.innerHTML =
+            '<div class="drawer-row"><span class="drawer-key">Target</span><span class="drawer-val">' + esc(summarizeTarget(t)) + '</span></div>'
+          + '<div class="drawer-row"><span class="drawer-key">Rollback</span><span class="drawer-val">' + esc(summarizeRollback(t)) + '</span></div>'
+          + '<div class="drawer-row"><span class="drawer-key">Source</span><span class="drawer-val"><strong>' + esc(t.source || 'larptweaks') + '</strong> · ' + actionCount(t) + ' operations</span></div>';
+        drawerInner.appendChild(drawerBox);
+        drawer.appendChild(drawerInner);
+
+        inspect.addEventListener('click', e => {
+          e.stopPropagation();
+          const open = inspect.getAttribute('aria-expanded') === 'true';
+          inspect.setAttribute('aria-expanded', String(!open));
+          drawer.classList.toggle('open', !open);
+        });
+
+        const footer = document.createElement('div');
+        footer.className = 'card-footer';
+
+        const stateLabel = document.createElement('span');
+        stateLabel.className = 'state-label';
+        stateLabel.textContent = isApplied(t) ? 'Active' : 'Stand-by';
+
+        let sw = null;
+
+        if (t.installOnly) {
+          stateLabel.textContent = isApplied(t) ? 'Installed' : 'Optional install';
+
+          const installBtn = document.createElement('button');
+          installBtn.type = 'button';
+          installBtn.className = 'install-btn';
+
+          const syncInstall = () => {
+            installBtn.textContent = isApplied(t) ? 'Remove' : 'Install';
+            stateLabel.textContent = isApplied(t) ? 'Installed' : 'Optional install';
+            article.classList.toggle('is-on', isApplied(t));
+          };
+          syncInstall();
+
+          installBtn.addEventListener('click', async e => {
+            e.stopPropagation();
+            if (installBtn.disabled) return;
+            const turningOn = !isApplied(t);
+            installBtn.disabled = true;
+            installBtn.textContent = turningOn ? 'Installing…' : 'Removing…';
+            try {
+              await applyIds([t.id], turningOn ? 'apply' : 'revert');
+              state.statuses[t.id] = turningOn ? 'on' : 'off';
+              showToast((turningOn ? 'Installed · ' : 'Removed · ') + t.name);
+            } catch (err) {
+              showToast('Failed · ' + (err.message || 'engine error'));
+            }
+            installBtn.disabled = false;
+            syncInstall();
+          });
+
+          footer.append(stateLabel, installBtn);
+        } else {
+          sw = document.createElement('button');
+          sw.type = 'button';
+          sw.className = 'detent-switch';
+          sw.setAttribute('role', 'switch');
+          sw.setAttribute('aria-checked', String(isApplied(t)));
+          sw.setAttribute('aria-label', 'Toggle ' + t.name);
+
+          const thumb = document.createElement('span');
+          thumb.className = 'detent-thumb';
+          thumb.setAttribute('aria-hidden', 'true');
+
+          const labels = document.createElement('span');
+          labels.className = 'detent-labels';
+          labels.setAttribute('aria-hidden', 'true');
+          const off = document.createElement('span');
+          off.className = 'detent-label-off';
+          off.textContent = 'Off';
+          const on = document.createElement('span');
+          on.className = 'detent-label-on';
+          on.textContent = 'On';
+          labels.append(off, on);
+          sw.append(thumb, labels);
+
+          sw.addEventListener('click', e => {
+            e.stopPropagation();
+            toggleTweak(t, sw, stateLabel, article);
+          });
+
+          footer.append(stateLabel, sw);
+        }
+        article.append(rain, specular, meta, title, desc);
+        if (visual) article.appendChild(visual);
+        article.append(drawer, footer);
+
+        cardNodes.set(t.id, { article, sw, stateLabel, drawer });
+        return article;
+      }
+
+      function bindTilt(el, maxTilt) {
+        el.addEventListener('pointerenter', () => el.classList.add('is-tilting'));
+        el.addEventListener('pointermove', e => {
+          const rect = el.getBoundingClientRect();
+          const px = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+          const py = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
+          el.style.setProperty('--rx', ((0.5 - py) * 2 * maxTilt).toFixed(2) + 'deg');
+          el.style.setProperty('--ry', ((px - 0.5) * 2 * maxTilt).toFixed(2) + 'deg');
+          el.style.setProperty('--mx', (px * 100).toFixed(1) + '%');
+          el.style.setProperty('--my', (py * 100).toFixed(1) + '%');
+        });
+        el.addEventListener('pointerleave', () => {
+          el.classList.remove('is-tilting');
+          el.style.setProperty('--rx', '0deg');
+          el.style.setProperty('--ry', '0deg');
+        });
+      }
+
+      function bindDashTilt() {
+        dom.dashView.querySelectorAll('.dash-hero, .stat-card, .panel, .showcase').forEach(el => {
+          if (el.dataset.tilt === '1') return;
+          el.dataset.tilt = '1';
+          bindTilt(el, 2.4);
+        });
+      }
+
+      const PAGE_SIZE = 60;
+
+      function renderGrid(reset) {
+        if (reset) {
+          Array.from(dom.tweaksGrid.querySelectorAll('.tweak-card, .load-more')).forEach(n => n.remove());
+          cardNodes = new Map();
+          state.shown = 0;
+        }
+
+        const list = visibleTweaks();
+        const slice = list.slice(state.shown, state.shown + PAGE_SIZE);
+        const frag = document.createDocumentFragment();
+        slice.forEach((t, i) => frag.appendChild(buildCard(t, indexOf(t) + i)));
+
+        const oldMore = dom.tweaksGrid.querySelector('.load-more');
+        if (oldMore) oldMore.remove();
+
+        dom.tweaksGrid.insertBefore(frag, dom.emptyState);
+        state.shown += slice.length;
+
+        if (state.shown < list.length) {
+          const more = document.createElement('div');
+          more.className = 'load-more';
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'btn-ghost';
+          btn.textContent = 'Load ' + Math.min(PAGE_SIZE, list.length - state.shown) + ' more  ·  ' + (list.length - state.shown) + ' left';
+          btn.addEventListener('click', () => renderGrid(false));
+          more.appendChild(btn);
+          dom.tweaksGrid.insertBefore(more, dom.emptyState);
+        }
+
+        dom.emptyState.classList.toggle('visible', list.length === 0);
+        dom.emptyState.textContent = state.searchQuery.trim()
+          ? 'Nothing matches "' + state.searchQuery.trim() + '"' + (state.filter !== 'ALL' ? ' under this filter.' : '.')
+          : 'No tweaks match the active filter in this category.';
+
+        syncSummary();
+        applyView();
+      }
+
+      function indexOf(t) {
+        return state.catalog.indexOf(t);
+      }
+
+      function syncSummary() {
+        const q = state.searchQuery.trim();
+        const inCat = q
+          ? state.catalog
+          : state.catalog.filter(t => t.category === state.activeCategory);
+        const appliedInCat = inCat.filter(isApplied).length;
+
+        dom.catTotalCount.textContent = String(inCat.length);
+        dom.catActiveCount.textContent = String(appliedInCat);
+
+        const subtitle = document.getElementById('hero-subtitle');
+        if (subtitle) {
+          if (q) {
+            subtitle.innerHTML = '<strong>' + visibleTweaks().length + '</strong> ' + (visibleTweaks().length === 1 ? 'match' : 'matches') + ' for \u201c' + esc(q) + '\u201d across the whole catalog.';
+          } else if (state.activeCategory === 'apps') {
+            subtitle.innerHTML = '<strong>' + inCat.length + '</strong> optional apps, installed through winget. Install is a real download; Remove uninstalls it.';
+          } else {
+            subtitle.innerHTML = '<strong>' + inCat.length + '</strong> tweaks in this category, <strong>' + appliedInCat
+              + '</strong> currently active. Every change is backed up before it is written.';
+          }
+        }
+
+        const totalApplied = state.catalog.filter(isApplied).length;
+        dom.breadcrumb.textContent = state.searchQuery.trim()
+          ? 'Search · ' + visibleTweaks().length + (visibleTweaks().length === 1 ? ' match' : ' matches')
+          : catLabel(state.activeCategory) + ' · ' + totalApplied + ' of ' + state.catalog.length + ' applied';
+
+        syncAutoPanel();
+      }
+
+      function applyView() {
+        const q = state.searchQuery.trim();
+        const dash = state.activeCategory === 'dashboard' && !q;
+        dom.dashView.classList.toggle('show', dash);
+        dom.toolbar.classList.toggle('hide', dash);
+        dom.tweaksGrid.classList.toggle('hide', dash);
+        syncVendorChip();
+
+        const apps = state.activeCategory === 'apps' && !q;
+        dom.catNote.hidden = !apps;
+        if (apps) {
+          dom.catNote.innerHTML = '<strong>These are installers, not toggles.</strong> Install pulls the app through winget; Remove uninstalls it. Nothing here debloats Windows — that lives in the Debloat category.';
+        }
+      }
+
+      function syncVendorChip() {
+        const vendors = gpuVendors();
+        const vLabel = vendors.length ? vendors.map(vendorName).join(' + ') : '';
+        const label = state.showAllVendors ? 'Showing all vendors' : (vLabel ? 'Hiding non-' + vLabel : 'All hardware');
+        dom.vendorChip.textContent = label;
+        dom.vendorChip.classList.toggle('off', state.showAllVendors);
+        dom.dashVendorBtn.textContent = label;
+        dom.dashVendorBtn.classList.toggle('off', state.showAllVendors);
+      }
+
+      function refreshView() {
+        if (state.activeCategory === 'dashboard' && !state.searchQuery.trim()) renderDashboard();
+        else renderGrid(true);
+      }
+
+      function setBar(el, pct) {
+        if (el) el.style.width = Math.max(0, Math.min(100, Number(pct) || 0)) + '%';
+      }
+
+      function renderStats(s) {
+        if (!s) {
+          dom.cpuVal.textContent = '—';
+          dom.gpuVal.textContent = '—';
+          dom.ramVal.textContent = '—';
+          dom.diskVal.textContent = '—';
+          return;
+        }
+
+        dom.cpuVal.textContent = s.cpu == null ? '—' : String(s.cpu);
+        setBar(dom.cpuBar, s.cpu || 0);
+        dom.cpuNote.textContent = s.cpu == null ? 'no counter' : 'live';
+
+        dom.gpuVal.textContent = s.gpu == null ? '—' : String(s.gpu);
+        setBar(dom.gpuBar, s.gpu || 0);
+        const g = state.system && state.system.gpus && state.system.gpus[0];
+        dom.gpuNote.textContent = g ? g.name : (s.gpu == null ? 'no counter' : 'live');
+
+        dom.ramVal.textContent = s.ramUsedGb == null ? '—' : fmtGb(s.ramUsedGb);
+        dom.ramUnit.textContent = s.ramTotalGb ? 'of ' + fmtGb(s.ramTotalGb) + ' GB' : 'GB';
+        setBar(dom.ramBar, s.ramPct || 0);
+        dom.ramNote.textContent = (s.ramPct == null ? '—' : s.ramPct + '% used');
+
+        dom.diskVal.textContent = (s.diskFreeGb == null || !s.diskTotalGb) ? '—' : fmtGb(s.diskFreeGb);
+        dom.diskUnit.textContent = s.diskTotalGb ? 'GB free' : '';
+        const diskPct = (s.diskTotalGb > 0) ? (s.diskFreeGb / s.diskTotalGb) * 100 : 0;
+        setBar(dom.diskBar, diskPct);
+        dom.diskNote.textContent = s.diskTotalGb ? fmtGb(s.diskTotalGb) + ' GB total' : 'unavailable';
+      }
+
+      function syncDashboardSubtitle(sc) {
+        const sub = document.getElementById('hero-subtitle');
+        if (sub) {
+          sub.innerHTML = 'Your machine scores <strong>' + sc.pct + '</strong> / 100. <strong>'
+            + Math.max(0, sc.total - sc.done) + '</strong> recommended tweaks are still waiting.';
+        }
+        dom.breadcrumb.textContent = 'Dashboard · ' + sc.pct + ' / 100 optimized';
+      }
+
+      function renderDashboard() {
+        const sc = scoreInfo();
+        const sys = state.system || {};
+        const vendors = gpuVendors();
+        const C = 439.82;
+
+        syncSummary();
+
+        const dashCount = categoryCounts.get('dashboard');
+        if (dashCount) dashCount.textContent = String(sc.pct);
+
+        dom.ringFill.style.strokeDashoffset = String(C * (1 - sc.pct / 100));
+        dom.scoreNum.textContent = String(sc.pct);
+        const grade = scoreGrade(sc.pct);
+        dom.scoreGrade.textContent = grade.toLowerCase();
+        dom.scoreWord.textContent = grade.toLowerCase();
+        dom.splitRec.textContent = sc.recPct + '%';
+        dom.splitCov.textContent = sc.covPct + '%';
+        dom.splitHw.textContent = sc.hwTotal ? sc.hwDone + '/' + sc.hwTotal : '0';
+
+        const left = Math.max(0, sc.total - sc.done);
+        dom.scoreCopy.innerHTML = sc.total
+          ? 'You have <strong>' + sc.done + '</strong> of <strong>' + sc.total + '</strong> recommended tweaks applied. <strong>'
+            + left + '</strong> are waiting, and every one is reversible.'
+          : 'Every recommended tweak in the catalog is applied.';
+
+        renderStats(state.stats);
+
+        const rows = [];
+        const push = (k, v, sub) => { if (v) rows.push([k, v, sub || '']); };
+        push('CPU', sys.cpu || 'Unknown', sys.cores || '');
+        const gpu = (sys.gpus && sys.gpus[0]) ? sys.gpus[0] : null;
+        if (gpu) {
+          push('GPU', gpu.name, [
+            gpu.vendor && gpu.vendor !== 'other' ? vendorName(gpu.vendor) : '',
+            gpu.vramGb ? gpu.vramGb + ' GB' : ''
+          ].filter(Boolean).join(' · '));
+        }
+        push('Memory', sys.ramGb ? sys.ramGb + ' GB' : '', '');
+        push('Board', sys.board || '', sys.laptop ? 'laptop chassis' : 'desktop chassis');
+        push('OS', sys.os || '', [sys.version, sys.build ? 'build ' + sys.build : ''].filter(Boolean).join(' · '));
+        push('Secure Boot', sys.secureBoot === true ? 'On' : sys.secureBoot === false ? 'Off' : 'Unavailable', '');
+        push('TPM', sys.tpm === true ? 'Present' : sys.tpm === false ? 'Not detected' : 'Unavailable', '');
+        push('Session', sys.admin ? 'Elevated' : 'Standard user', sys.computer || '');
+        if (state.stats && state.stats.uptime) push('Uptime', state.stats.uptime, 'since last boot');
+
+        dom.hwList.textContent = '';
+        rows.forEach(row => {
+          const dt = document.createElement('dt');
+          dt.textContent = row[0];
+          const dd = document.createElement('dd');
+          dd.textContent = row[1];
+          if (row[2]) {
+            const sp = document.createElement('span');
+            sp.textContent = row[2];
+            dd.appendChild(sp);
+          }
+          dom.hwList.append(dt, dd);
+        });
+        dom.hwNote.textContent = sys.computer || 'detected';
+
+        const cats = {};
+        state.catalog.forEach(t => {
+          if (!cats[t.category]) cats[t.category] = { total: 0, on: 0 };
+          cats[t.category].total++;
+          if (isApplied(t)) cats[t.category].on++;
+        });
+
+        dom.catBars.textContent = '';
+        CATEGORIES.filter(c => c.id !== 'dashboard').forEach(c => {
+          const row = cats[c.id];
+          if (!row || !row.total) return;
+          const pct = Math.round((row.on / row.total) * 100);
+
+          const wrap = document.createElement('div');
+          wrap.className = 'cat-bar-row';
+
+          const label = document.createElement('b');
+          label.textContent = c.label;
+
+          const track = document.createElement('div');
+          track.className = 'cat-bar-track';
+          const fill = document.createElement('i');
+          fill.style.width = pct + '%';
+          track.appendChild(fill);
+
+          const num = document.createElement('span');
+          num.className = 'cat-bar-pct';
+          num.textContent = row.on + '/' + row.total;
+
+          wrap.append(label, track, num);
+          dom.catBars.appendChild(wrap);
+        });
+
+        const appliedTotal = state.catalog.filter(isApplied).length;
+        dom.covNote.textContent = appliedTotal + ' of ' + state.catalog.length + ' applied';
+
+        dom.freeNum.textContent = state.catalog.length.toLocaleString();
+        const vLabel = vendors.length ? vendors.map(vendorName).join(' + ') : '';
+        const vendorCount = state.catalog.filter(t => t.vendor && vendors.indexOf(t.vendor) !== -1).length;
+        dom.freeSub.innerHTML = vLabel
+          ? '<strong>' + vendorCount + '</strong> of them are tuned for your ' + esc(vLabel)
+            + ' hardware. The rest apply to every Windows machine.'
+          : 'Hardware scan found no discrete GPU vendor, so every tweak is shown.';
+
+        applyView();
+        bindDashTilt();
+        syncDashboardSubtitle(sc);
+      }
+
+      function startStatsPolling() {
+        if (state.demo || state.statsTimer) return;
+        const tick = async () => {
+          if (document.hidden) return;
+          try {
+            state.stats = await api('/api/stats');
+            if (state.activeCategory === 'dashboard' && !state.searchQuery.trim()) renderStats(state.stats);
+          } catch (err) { }
+        };
+        tick();
+        state.statsTimer = setInterval(tick, 2500);
+      }
+
+      function syncPopoverList(rec) {
+        dom.popoverList.textContent = '';
+        if (!rec.length) {
+          const empty = document.createElement('div');
+          empty.className = 'popover-empty';
+          empty.textContent = 'Nothing recommended is left to apply.';
+          dom.popoverList.appendChild(empty);
+          return;
+        }
+
+        rec.slice(0, 40).forEach(t => {
+          const row = document.createElement('div');
+          row.className = 'popover-item';
+          const title = document.createElement('span');
+          title.className = 'popover-item-title';
+          title.textContent = t.name;
+          const cat = document.createElement('span');
+          cat.className = 'popover-item-cat';
+          cat.textContent = catLabel(t.category);
+          row.append(title, cat);
+          dom.popoverList.appendChild(row);
+        });
+      }
+
+      function updateCategoryIndicator() {
+        const btn = categoryBtns.get(state.activeCategory);
+        if (!btn || !dom.categoryIndicator) return;
+        dom.categoryIndicator.style.transform = 'translateY(' + btn.offsetTop + 'px)';
+        dom.categoryIndicator.style.height = btn.offsetHeight + 'px';
+      }
+
+      function setActiveCategory(id) {
+        if (state.activeCategory === id) return;
+        state.activeCategory = id;
+        state.searchQuery = '';
+        dom.searchInput.value = '';
+        categoryBtns.forEach((btn, key) => btn.classList.toggle('active', key === id));
+        updateCategoryIndicator();
+        if (id === 'dashboard') renderDashboard();
+        else renderGrid(true);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function refreshCounts() {
+        const counts = {};
+        state.catalog.forEach(t => { counts[t.category] = (counts[t.category] || 0) + 1; });
+        categoryCounts.forEach((span, id) => { span.textContent = String(counts[id] || 0); });
+      }
+
+      // ======================================================================
+      // 5. ACTIONS
+      // ======================================================================
+      function syncCard(t) {
+        const node = cardNodes.get(t.id);
+        if (!node) return;
+        const on = isApplied(t);
+        node.article.classList.toggle('is-on', on);
+        node.article.dataset.state = on ? 'on' : 'off';
+        if (node.sw) node.sw.setAttribute('aria-checked', String(on));
+        node.stateLabel.textContent = on ? 'Active' : 'Stand-by';
+      }
+
+      async function toggleTweak(t, sw, label, article) {
+        if (sw.dataset.busy === 'true') return;
+        const turningOn = !isApplied(t);
+
+        if (turningOn && t.risk === 'high') {
+          const ok = await confirmModal({
+            eyebrow: 'High risk',
+            title: t.name,
+            text: (t.description || '') + '\n\nThis is flagged high risk. A restore point and a per-value backup are taken first, but you should know what you are turning off.',
+            ok: 'Apply anyway'
+          });
+          if (!ok) return;
+        }
+
+        sw.dataset.busy = 'true';
+        sw.setAttribute('aria-checked', String(turningOn));
+        label.textContent = turningOn ? 'Applying…' : 'Reverting…';
+
+        try {
+          await applyIds([t.id], turningOn ? 'apply' : 'revert');
+          state.statuses[t.id] = turningOn ? 'on' : 'off';
+          syncCard(t);
+          syncSummary();
+          showToast((turningOn ? 'Applied · ' : 'Reverted · ') + t.name);
+        } catch (err) {
+          sw.setAttribute('aria-checked', String(!turningOn));
+          label.textContent = isApplied(t) ? 'Active' : 'Stand-by';
+          showToast('Failed · ' + (err.message || 'engine error'));
+        } finally {
+          delete sw.dataset.busy;
+        }
+      }
+
+      function setPopoverOpen(open) {
+        state.popoverOpen = open;
+        if (open) syncAutoPanel();
+        dom.applyTrigger.setAttribute('aria-expanded', String(open));
+        dom.applyPopover.classList.toggle('open', open);
+      }
+
+      async function commitRecommended() {
+        if (state.committing) return;
+        const rec = recommendedQueue();
+        if (!rec.length) {
+          showToast('Nothing left to apply in this preset');
+          return;
+        }
+
+        const kept = KEEP_GROUPS.filter(g => state.keeps[g.id]).map(g => g.label);
+        const keptNote = kept.length ? ' Keeping: ' + kept.join(', ') + '.' : '';
+        const ok = await confirmModal({
+          eyebrow: tierMeta(state.tier).label + ' preset',
+          title: 'Apply ' + rec.length + ' tweaks',
+          text: 'Every value is snapshotted before it is written.' + keptNote,
+          items: rec.slice(0, 12).map(t => t.name).concat(rec.length > 12 ? ['…and ' + (rec.length - 12) + ' more'] : []),
+          ok: 'Apply ' + rec.length
+        });
+        if (!ok) return;
+
+        state.committing = true;
+        dom.commitBtn.disabled = true;
+        dom.commitBtn.textContent = 'Applying…';
+        dom.progressTrack.classList.add('active');
+        dom.progressFill.style.width = '4%';
+
+        const ids = rec.map(t => t.id);
+        const CHUNK = 40;
+        let done = 0;
+        let failures = 0;
+
+        try {
+          for (let i = 0; i < ids.length; i += CHUNK) {
+            const chunk = ids.slice(i, i + CHUNK);
+            dom.commitBtn.textContent = 'Applying ' + done + '/' + ids.length;
+            const res = await api('/api/apply', { method: 'POST', body: JSON.stringify({ ids: chunk }) });
+            chunk.forEach(id => { state.statuses[id] = 'on'; });
+            done += chunk.length;
+            failures += (res.results || []).filter(r => r.ok === false).length;
+            dom.progressFill.style.width = Math.round((done / ids.length) * 100) + '%';
+          }
+          showToast(failures ? 'Applied ' + (done - failures) + ', ' + failures + ' failed' : 'Applied ' + done + ' tweaks');
+        } catch (err) {
+          showToast('Batch stopped at ' + done + ' · ' + (err.message || 'engine error'));
+        } finally {
+          state.committing = false;
+          dom.commitBtn.disabled = false;
+          dom.commitBtn.textContent = 'Auto apply';
+          setTimeout(() => {
+            dom.progressTrack.classList.remove('active');
+            dom.progressFill.style.width = '0%';
+          }, 700);
+          setPopoverOpen(false);
+          refreshView();
+        }
+      }
+
+      async function revertAllApplied() {
+        const applied = state.catalog.filter(isApplied);
+        if (!applied.length) {
+          showToast('Nothing is applied right now');
+          return;
+        }
+        const ok = await confirmModal({
+          eyebrow: 'Revert',
+          title: 'Revert ' + applied.length + ' applied tweaks',
+          text: 'Each tweak restores the value that was snapshotted before it was applied. Anything installed from the Apps category is uninstalled.',
+          items: applied.slice(0, 10).map(t => t.name).concat(applied.length > 10 ? ['…and ' + (applied.length - 10) + ' more'] : []),
+          ok: 'Revert all'
+        });
+        if (!ok) return;
+
+        try {
+          const res = await api('/api/revert', { method: 'POST', body: JSON.stringify({ ids: applied.map(t => t.id) }) });
+          applied.forEach(t => { state.statuses[t.id] = 'off'; });
+          showToast('Reverted ' + applied.length + ' tweaks');
+        } catch (err) {
+          showToast('Revert failed · ' + (err.message || 'engine error'));
+        }
+        refreshView();
+      }
+
+      // ======================================================================
+      // 6. MODAL
+      // ======================================================================
+      let modalResolve = null;
+
+      function confirmModal(opts) {
+        dom.modalEyebrow.textContent = opts.eyebrow || 'Confirm';
+        dom.modalTitle.textContent = opts.title || '';
+        dom.modalText.textContent = opts.text || '';
+        dom.modalConfirm.textContent = opts.ok || 'Confirm';
+
+        if (opts.items && opts.items.length) {
+          dom.modalList.style.display = 'flex';
+          dom.modalList.textContent = '';
+          opts.items.forEach(item => {
+            const line = document.createElement('div');
+            line.textContent = item;
+            dom.modalList.appendChild(line);
+          });
+        } else {
+          dom.modalList.style.display = 'none';
+        }
+
+        dom.modalBackdrop.classList.add('open');
+        return new Promise(resolve => { modalResolve = resolve; });
+      }
+
+      function closeModal(result) {
+        dom.modalBackdrop.classList.remove('open');
+        if (modalResolve) {
+          const resolve = modalResolve;
+          modalResolve = null;
+          resolve(result);
+        }
+      }
+
+      dom.modalCancel.addEventListener('click', () => closeModal(false));
+      dom.modalConfirm.addEventListener('click', () => closeModal(true));
+      dom.modalBackdrop.addEventListener('click', e => {
+        if (e.target === dom.modalBackdrop) closeModal(false);
+      });
+
+      // ======================================================================
+      // 7. EVENTS
+      // ======================================================================
+      dom.applyTrigger.addEventListener('click', e => {
+        e.stopPropagation();
+        setPopoverOpen(!state.popoverOpen);
+      });
+
+      document.addEventListener('click', e => {
+        if (state.popoverOpen && !dom.applyWrap.contains(e.target)) setPopoverOpen(false);
+      });
+
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') {
+          if (dom.modalBackdrop.classList.contains('open')) closeModal(false);
+          else setPopoverOpen(false);
+        }
+        if (e.key === '/' && document.activeElement !== dom.searchInput) {
+          e.preventDefault();
+          dom.searchInput.focus();
+        }
+      });
+
+      dom.commitBtn.addEventListener('click', commitRecommended);
+      dom.resetAllBtn.addEventListener('click', revertAllApplied);
+
+      dom.tierGrid.addEventListener('click', e => {
+        const btn = e.target.closest && e.target.closest('.tier-btn');
+        if (!btn || !btn.dataset.tier) return;
+        if (state.tier === btn.dataset.tier) return;
+        state.tier = btn.dataset.tier;
+        autoPrefsSave();
+        syncAutoPanel();
+      });
+
+      dom.keepGrid.addEventListener('change', e => {
+        const box = e.target;
+        if (!box || !box.dataset || !box.dataset.keep) return;
+        state.keeps[box.dataset.keep] = !!box.checked;
+        autoPrefsSave();
+        syncAutoPanel();
+      });
+
+      dom.filterPills.forEach(pill => {
+        pill.addEventListener('click', () => {
+          const f = pill.dataset.filter;
+          if (!f || state.filter === f) return;
+          state.filter = f;
+          dom.filterPills.forEach(p => p.classList.toggle('active', p === pill));
+          renderGrid(true);
+        });
+      });
+
+      function toggleVendors() {
+        state.showAllVendors = !state.showAllVendors;
+        refreshView();
+      }
+      dom.vendorChip.addEventListener('click', toggleVendors);
+      dom.dashVendorBtn.addEventListener('click', toggleVendors);
+      dom.dashTuneBtn.addEventListener('click', () => setActiveCategory('optimize'));
+
+      let searchTimer = null;
+      dom.searchInput.addEventListener('input', e => {
+        const value = e.target.value || '';
+        clearTimeout(searchTimer);
+        searchTimer = setTimeout(() => {
+          state.searchQuery = value;
+          if (!value.trim() && state.activeCategory === 'dashboard') renderDashboard();
+          else renderGrid(true);
+        }, 110);
+      });
+
+      window.addEventListener('resize', updateCategoryIndicator);
+
+      // ======================================================================
+      // 8. BOOT
+      // ======================================================================
+      function initShell() {
+        const host = window.chrome && window.chrome.webview;
+        const inShell = !!(host && /[?&]shell=1\b/.test(location.search));
+        if (!inShell) return;
+        document.body.classList.add('shell');
+
+        const post = msg => { try { host.postMessage(msg); } catch (e) { } };
+
+        document.querySelectorAll('[data-win]').forEach(btn => {
+          btn.addEventListener('click', () => post(btn.dataset.win));
+        });
+
+        document.querySelectorAll('[data-rz]').forEach(zone => {
+          zone.addEventListener('pointerdown', e => {
+            e.preventDefault();
+            post('resize:' + zone.dataset.rz);
+          });
+        });
+
+        const bar = document.getElementById('shellbar');
+        bar.addEventListener('pointerdown', e => {
+          if (e.button !== 0 || e.target.closest('button')) return;
+          post('drag');
+        });
+        bar.addEventListener('dblclick', e => {
+          if (!e.target.closest('button')) post('max');
+        });
+
+        host.addEventListener('message', e => {
+          const msg = typeof e.data === 'string' ? e.data : '';
+          if (msg !== 'window:max' && msg !== 'window:normal') return;
+          const maxed = msg === 'window:max';
+          document.body.classList.toggle('maxed', maxed);
+          const glyph = document.getElementById('max-glyph');
+          if (glyph) {
+            glyph.innerHTML = maxed
+              ? '<rect x="2.2" y="3.4" width="6" height="6" rx="1"/><path d="M4.4 3.4V2.2h5.4v5.4H8.4"/>'
+              : '<rect x="2.4" y="2.4" width="7.2" height="7.2" rx="1.2"/>';
+          }
+        });
+
+        post('state');
+      }
+
+      function initSmoothScroll() {
+        let target = window.scrollY;
+        let animating = false;
+        let raf = null;
+        let last = 0;
+
+        const maxScroll = () => Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+        const tau = 260;   // glide length: higher = slower, longer coast
+        const gain = 1.35; // wheel distance multiplier
+
+        function step(ts) {
+          if (!last) last = ts;
+          const dt = Math.min(64, ts - last);
+          last = ts;
+
+          const current = window.scrollY;
+          const k = 1 - Math.exp(-dt / tau);
+          const next = current + (target - current) * k;
+
+          if (Math.abs(target - next) < 0.4) {
+            window.scrollTo(0, target);
+            animating = false;
+            raf = null;
+            last = 0;
+            return;
+          }
+          window.scrollTo(0, next);
+          raf = requestAnimationFrame(step);
+        }
+
+        window.addEventListener('wheel', e => {
+          if (e.ctrlKey || e.defaultPrevented) return;
+          if (e.target.closest('.sidebar, .apply-popover, .modal-backdrop, textarea, select')) return;
+          e.preventDefault();
+
+          const unit = e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? window.innerHeight : 1;
+          if (!animating) target = window.scrollY;
+          target = Math.max(0, Math.min(maxScroll(), target + e.deltaY * unit * gain));
+
+          if (!animating) {
+            animating = true;
+            last = 0;
+            raf = requestAnimationFrame(step);
+          }
+        }, { passive: false });
+
+        window.addEventListener('scroll', () => {
+          if (!animating) target = window.scrollY;
+        }, { passive: true });
+
+        window.addEventListener('pointerdown', () => {
+          if (!animating) return;
+          animating = false;
+          if (raf) cancelAnimationFrame(raf);
+          raf = null;
+          last = 0;
+        }, { passive: true });
+      }
+
+      function skeleton() {
+        const frag = document.createDocumentFragment();
+        for (let i = 0; i < 6; i++) {
+          const s = document.createElement('div');
+          s.className = 'skeleton-card tweak-card visible';
+          frag.appendChild(s);
+        }
+        dom.tweaksGrid.insertBefore(frag, dom.emptyState);
+      }
+
+      async function boot() {
+        initSmoothScroll();
+        autoPrefsLoad();
+        setEngine('connecting…', false);
+        skeleton();
+
+        try {
+          await loadAll();
+          setEngine((state.system && state.system.computer ? state.system.computer : 'engine') + ' · live' + (state.system && state.system.admin === false ? ' · not elevated' : ''), true);
+          const who = state.system && state.system.user ? String(state.system.user).trim() : '';
+          if (who) {
+            dom.heroUser.textContent = who;
+            document.title = 'larptweaks — ' + (state.system.computer || who);
+          }
+        } catch (err) {
+          state.demo = true;
+          setEngine('demo mode', false);
+          dom.demoBanner.classList.add('show');
+
+          try {
+            const res = await fetch('catalog.json');
+            state.catalog = (await res.json()).map(t => Object.assign({}, t, { risk: (t.risk || 'low').toLowerCase() }));
+          } catch (e) {
+            state.catalog = DEMO_CATALOG.map(t => Object.assign({}, t));
+          }
+        }
+
+        if (!state.catalog.length) {
+          setEngine('no catalog', false);
+          dom.tweaksGrid.innerHTML = '<div class="empty-state visible">No catalog could be loaded. Start the engine with Larptweaks.cmd.</div>';
+          return;
+        }
+
+        if (state.activeCategory !== 'dashboard' && !state.catalog.some(t => t.category === state.activeCategory)) {
+          state.activeCategory = state.catalog[0].category;
+        }
+
+        Array.from(dom.tweaksGrid.querySelectorAll('.skeleton-card')).forEach(n => n.remove());
+
+        renderShell();
+        if (state.activeCategory === 'dashboard') renderDashboard();
+        else renderGrid(true);
+        requestAnimationFrame(updateCategoryIndicator);
+        startStatsPolling();
+        initShell();
+      }
+
+      boot();
+    })();
+  </script>
+</body>
+</html>

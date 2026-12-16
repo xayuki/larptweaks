@@ -1,0 +1,132 @@
+# Larptweaks catalog - privacy
+# T|id|category|name|description|risk|recommended|flags   (flags: R=reboot E=explorer)
+# A|reg|hive|path|name|value|kind   (*DEL* = delete value)
+# V|... same shape for revert; omitted => auto delete/default
+
+T|privacy-disable-telemetry|privacy|Disable telemetry|Stops Windows from uploading diagnostic data to Microsoft.|low|1|
+A|reg|HKLM|SOFTWARE\Policies\Microsoft\Windows\DataCollection|AllowTelemetry|0|dword|1|d
+
+T|privacy-device-name-telemetry|privacy|Remove device name from telemetry|Keeps your computer name out of diagnostic payloads.|low|1|
+A|reg|HKLM|SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\DataCollection|AllowDeviceNameInTelemetry|0|dword|1|d
+
+T|privacy-disable-diagtrack|privacy|Disable Connected User Experiences service|Stops the DiagTrack service that ships telemetry and app-insights data.|low|1|
+A|svc|DiagTrack|Disabled|stop
+
+T|privacy-disable-dmwappush|privacy|Disable WAP push service|Stops the device-management WAP push message router.|low|1|
+A|svc|dmwappushservice|Disabled|stop
+
+T|privacy-disable-ad-id|privacy|Disable advertising ID|Stops apps and Store titles using your advertising ID for profiling.|low|1|
+A|reg|HKCU|SOFTWARE\Microsoft\Windows\CurrentVersion\AdvertisingInfo|Enabled|0|dword|1|d
+
+T|privacy-disable-activity-feed|privacy|Disable activity history|Stops Windows recording and uploading your app and file history.|low|1|
+A|reg|HKLM|SOFTWARE\Policies\Microsoft\Windows\System|EnableActivityFeed|0|dword|1|d
+A|reg|HKLM|SOFTWARE\Policies\Microsoft\Windows\System|PublishUserActivities|0|dword|1|d
+A|reg|HKLM|SOFTWARE\Policies\Microsoft\Windows\System|UploadUserActivities|0|dword|1|d
+
+T|privacy-disable-feedback|privacy|Disable feedback prompts|Stops the Feedback Hub nagging you for ratings.|low|1|
+A|reg|HKCU|SOFTWARE\Microsoft\Siuf\Rules|NumberOfSIUFInPeriod|0|dword|1|d
+A|reg|HKCU|SOFTWARE\Microsoft\Siuf\Rules|PeriodInNanoSeconds|*DEL*|dword||
+
+T|privacy-disable-cloud-clipboard|privacy|Disable cloud clipboard|Keeps clipboard history local and stops cross-device sync.|low|1|
+A|reg|HKLM|SOFTWARE\Policies\Microsoft\Windows\System|AllowClipboardHistory|0|dword|1|d
+A|reg|HKLM|SOFTWARE\Policies\Microsoft\Windows\System|AllowCrossDeviceClipboard|0|dword|1|d
+
+T|privacy-disable-location|privacy|Disable location services|Turns off system location tracking for all users.|medium|1|
+A|reg|HKLM|SOFTWARE\Policies\Microsoft\Windows\LocationAndSensors|DisableLocation|1|dword|0|d
+
+T|privacy-disable-wifi-sense|privacy|Disable Wi-Fi Sense|Stops sharing Wi-Fi credentials with contacts and hotspots.|low|1|
+A|reg|HKLM|SOFTWARE\Microsoft\WcmSvc\wifinetworkmanager\config|AutoConnectAllowedOEM|0|dword|1|d
+
+T|privacy-disable-tailored-experiences|privacy|Disable tailored experiences|Stops Windows using diagnostic data to personalize tips and ads.|low|1|
+A|reg|HKCU|SOFTWARE\Policies\Microsoft\Windows\CloudContent|DisableTailoredExperiencesWithDiagnosticData|1|dword|0|d
+
+T|privacy-disable-content-delivery|privacy|Disable suggested content|Blocks silent app installs, suggested apps and Start promotions.|low|1|E
+A|reg|HKCU|SOFTWARE\Microsoft\Windows\CurrentVersion\ContentDeliveryManager|SilentInstalledAppsEnabled|0|dword|1|d
+A|reg|HKCU|SOFTWARE\Microsoft\Windows\CurrentVersion\ContentDeliveryManager|SystemPaneSuggestionsEnabled|0|dword|1|d
+A|reg|HKCU|SOFTWARE\Microsoft\Windows\CurrentVersion\ContentDeliveryManager|SubscribedContent-338388Enabled|0|dword|1|d
+A|reg|HKCU|SOFTWARE\Microsoft\Windows\CurrentVersion\ContentDeliveryManager|SubscribedContent-338389Enabled|0|dword|1|d
+A|reg|HKCU|SOFTWARE\Microsoft\Windows\CurrentVersion\ContentDeliveryManager|SubscribedContent-338393Enabled|0|dword|1|d
+A|reg|HKCU|SOFTWARE\Microsoft\Windows\CurrentVersion\ContentDeliveryManager|SubscribedContent-353694Enabled|0|dword|1|d
+A|reg|HKCU|SOFTWARE\Microsoft\Windows\CurrentVersion\ContentDeliveryManager|SubscribedContent-353696Enabled|0|dword|1|d
+A|reg|HKCU|SOFTWARE\Microsoft\Windows\CurrentVersion\ContentDeliveryManager|SubscribedContent-310093Enabled|0|dword|1|d
+A|reg|HKCU|SOFTWARE\Microsoft\Windows\CurrentVersion\ContentDeliveryManager|RotatingLockScreenOverlayEnabled|0|dword|1|d
+
+T|privacy-disable-lockscreen-ads|privacy|Disable lock screen ads|Removes Spotlight promotions from the lock screen.|low|1|
+A|reg|HKCU|SOFTWARE\Microsoft\Windows\CurrentVersion\ContentDeliveryManager|RotatingLockScreenEnabled|0|dword|1|d
+A|reg|HKLM|SOFTWARE\Policies\Microsoft\Windows\CloudContent|DisableWindowsSpotlightFeatures|1|dword|0|d
+
+T|privacy-disable-copilot|privacy|Disable Copilot|Removes the Copilot button and disables the assistant surface.|medium|1|E
+A|reg|HKCU|SOFTWARE\Policies\Microsoft\Windows\WindowsCopilot|TurnOffWindowsCopilot|1|dword|0|d
+A|reg|HKLM|SOFTWARE\Policies\Microsoft\Windows\WindowsCopilot|TurnOffWindowsCopilot|1|dword|0|d
+
+T|privacy-disable-recall|privacy|Disable Recall|Stops Windows recording screenshots of your activity.|low|1|R
+A|reg|HKLM|SOFTWARE\Policies\Microsoft\Windows\WindowsAI|DisableAIDataAnalysis|1|dword|0|d
+A|reg|HKCU|SOFTWARE\Policies\Microsoft\Windows\WindowsAI|DisableAIDataAnalysis|1|dword|0|d
+
+T|privacy-disable-web-search|privacy|Disable web results in Start|Keeps Start menu search local to your machine.|low|1|E
+A|reg|HKCU|SOFTWARE\Policies\Microsoft\Windows\Explorer|DisableSearchBoxSuggestions|1|dword|0|d
+
+T|privacy-disable-input-personalization|privacy|Disable typing and handwriting collection|Stops Windows harvesting what you type and write.|low|1|
+A|reg|HKCU|SOFTWARE\Microsoft\InputPersonalization|RestrictImplicitTextCollection|1|dword|0|d
+A|reg|HKCU|SOFTWARE\Microsoft\InputPersonalization|RestrictImplicitInkCollection|1|dword|0|d
+A|reg|HKCU|SOFTWARE\Microsoft\InputPersonalization\TrainedDataStore|HarvestContacts|0|dword|1|d
+
+T|privacy-disable-inking-typing|privacy|Disable inking and typing telemetry|Turns off the inking and typing personalization service.|low|1|
+A|reg|HKCU|SOFTWARE\Microsoft\Input\TIPC|Enabled|0|dword|1|d
+
+T|privacy-disable-online-speech|privacy|Disable online speech recognition|Keeps voice input from being sent to Microsoft.|low|1|
+A|reg|HKCU|SOFTWARE\Microsoft\Speech_OneCore\Settings\OnlineSpeechPrivacy|HasAccepted|0|dword|1|d
+
+T|privacy-disable-app-launch-tracking|privacy|Disable app launch tracking|Stops Windows tracking which programs you start.|low|1|E
+A|reg|HKCU|SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Advanced|Start_TrackProgs|0|dword|1|d
+
+T|privacy-disable-error-reporting|privacy|Disable error reporting|Stops crash reports being generated and sent.|low|1|
+A|reg|HKLM|SOFTWARE\Microsoft\Windows\Windows Error Reporting|Disabled|1|dword|0|d
+A|svc|WerSvc|Disabled|stop
+
+T|privacy-disable-ceip|privacy|Disable Customer Experience Improvement|Opts out of the SQM telemetry program.|low|1|
+A|reg|HKLM|SOFTWARE\Policies\Microsoft\SQMClient\Windows|CEIPEnable|0|dword|1|d
+
+T|privacy-disable-appcompat|privacy|Disable Application Compatibility tracking|Stops the compatibility engine collecting usage data.|low|1|
+A|reg|HKLM|SOFTWARE\Policies\Microsoft\Windows\AppCompat|AITEnable|0|dword|1|d
+A|reg|HKLM|SOFTWARE\Policies\Microsoft\Windows\AppCompat|DisableUAR|1|dword|0|d
+
+T|privacy-disable-steps-recorder|privacy|Disable Steps Recorder|Blocks the activity recorder used for support incidents.|low|1|
+A|reg|HKLM|SOFTWARE\Policies\Microsoft\Windows\AppCompat|DisableStepsRecorder|1|dword|0|d
+
+T|privacy-disable-remote-assistance|privacy|Disable Remote Assistance|Blocks unsolicited remote help invitations.|low|1|
+A|reg|HKLM|SYSTEM\CurrentControlSet\Control\Remote Assistance|fAllowToGetHelp|0|dword|1|d
+
+T|privacy-disable-cloud-search|privacy|Disable cloud search|Stops Search sending queries to Bing and the cloud.|low|1|
+A|reg|HKLM|SOFTWARE\Policies\Microsoft\Windows\Windows Search|AllowCloudSearch|0|dword|1|d
+
+T|privacy-disable-search-highlights|privacy|Disable search highlights|Removes the daily illustration and trending content from search.|low|1|
+A|reg|HKCU|SOFTWARE\Microsoft\Windows\CurrentVersion\SearchSettings|IsDynamicSearchBoxEnabled|0|dword|1|d
+
+T|privacy-disable-start-recommendations|privacy|Disable Start recommendations|Removes recommended apps and files from the Start menu.|low|1|E
+A|reg|HKCU|SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Advanced|Start_IrisRecommendations|0|dword|1|d
+
+T|privacy-hide-recently-added|privacy|Hide recently added apps|Stops Start showing apps you just installed.|low|1|E
+A|reg|HKCU|SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Advanced|Start_NotifyNewApps|0|dword|1|d
+
+T|privacy-disable-widgets|privacy|Disable Widgets|Removes the Widgets board and its background feeds.|low|1|E
+A|reg|HKCU|SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Advanced|TaskbarDa|0|dword|1|d
+A|reg|HKLM|SOFTWARE\Policies\Microsoft\Dsh|AllowNewsAndInterests|0|dword|1|d
+
+T|privacy-disable-news-feeds|privacy|Disable news and interests feed|Turns off the taskbar news feed panel.|low|1|E
+A|reg|HKCU|SOFTWARE\Microsoft\Windows\CurrentVersion\Feeds|ShellFeedsTaskbarViewMode|2|dword|0|d
+
+T|privacy-disable-app-diagnostics|privacy|Disable app diagnostics access|Blocks apps reading diagnostic information about other apps.|low|1|
+A|reg|HKCU|SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\appDiagnostics|Value|Deny|string|Allow|d
+
+T|privacy-disable-diagnostic-permissions|privacy|Disable diagnostic data access for apps|Blocks the broad diagnostic capability at machine level.|medium|1|
+A|reg|HKLM|SOFTWARE\Policies\Microsoft\Windows\AppPrivacy|LetAppsGetDiagnosticInfo|2|dword|0|d
+
+T|privacy-disable-find-my-device|privacy|Disable Find My Device|Stops this PC publishing its location to your account.|low|0|
+A|reg|HKLM|SOFTWARE\Policies\Microsoft\Windows\FindMyDevice|AllowFindMyDevice|0|dword|1|d
+
+T|privacy-disable-cloud-sync-settings|privacy|Disable settings sync|Stops Windows syncing your settings to your Microsoft account.|low|1|
+A|reg|HKCU|SOFTWARE\Microsoft\Windows\CurrentVersion\SettingSync\Groups\Personalization|Enabled|0|dword|1|d
+A|reg|HKCU|SOFTWARE\Microsoft\Windows\CurrentVersion\SettingSync\Groups\Language|Enabled|0|dword|1|d
+A|reg|HKCU|SOFTWARE\Microsoft\Windows\CurrentVersion\SettingSync\Groups\Accessibility|Enabled|0|dword|1|d
+A|reg|HKCU|SOFTWARE\Microsoft\Windows\CurrentVersion\SettingSync\Groups\Windows|Enabled|0|dword|1|d

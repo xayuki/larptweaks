@@ -1,0 +1,247 @@
+# Larptweaks catalog - optimize + gaming + network
+
+T|opt-disable-hibernation|optimize|Disable hibernation|Turns off hibernation and deletes hiberfil.sys.|low|1|R
+A|cmd|powercfg /hibernate off
+V|cmd|powercfg /hibernate on
+
+T|opt-disable-fast-startup|optimize|Disable Fast Startup|Forces a real shutdown so drivers and updates apply cleanly.|low|1|R
+A|reg|HKLM|SYSTEM\CurrentControlSet\Control\Session Manager\Power|HiberbootEnabled|0|dword|1|d
+
+T|opt-disable-search-indexing|optimize|Disable search indexing|Stops the indexer background disk churn.|medium|0|
+A|svc|WSearch|Disabled|stop
+
+T|opt-disable-sysmain|optimize|Disable SysMain (Superfetch)|Stops predictive prefetching on SSD systems.|low|1|
+A|svc|SysMain|Disabled|stop
+
+T|opt-disable-prefetch|optimize|Disable prefetch|Stops prefetch file generation.|medium|0|
+A|reg|HKLM|SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management\PrefetchParameters|EnablePrefetcher|0|dword|3|d
+A|reg|HKLM|SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management\PrefetchParameters|EnableSuperfetch|0|dword|3|d
+
+T|opt-disable-startup-delay|optimize|Remove startup delay|Launches startup apps immediately instead of after a delay.|low|1|
+A|reg|HKCU|SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Serialize|StartupDelayInMSec|0|dword|1|d
+
+T|opt-disable-background-apps|optimize|Disable background apps|Stops Store apps running when not in use.|low|1|
+A|reg|HKCU|SOFTWARE\Microsoft\Windows\CurrentVersion\BackgroundAccessApplications|GlobalUserDisabled|1|dword|0|d
+A|reg|HKCU|SOFTWARE\Microsoft\Windows\CurrentVersion\Search|BackgroundAppGlobalToggle|0|dword|1|d
+
+T|opt-disable-power-throttling|optimize|Disable power throttling|Stops Windows throttling background process clocks.|low|1|
+A|reg|HKLM|SYSTEM\CurrentControlSet\Control\Power\PowerThrottling|PowerThrottlingOff|1|dword|0|d
+
+T|opt-high-performance|optimize|High performance plan|Switches to the high performance power scheme.|low|1|
+A|cmd|powercfg /setactive 8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c
+V|cmd|powercfg /setactive 381b4222-f694-41f0-9685-ff5bb260df2e
+
+T|opt-ultimate-performance|optimize|Unlock Ultimate Performance|Duplicates and activates the hidden Ultimate Performance plan.|medium|1|
+A|cmd|powercfg -duplicatescheme e9a42b02-d5df-448d-aa00-03f14749eb61
+
+T|opt-disable-delivery-optimization|optimize|Disable Delivery Optimization P2P|Stops Windows using your bandwidth to share updates.|low|1|
+A|reg|HKLM|SOFTWARE\Policies\Microsoft\Windows\DeliveryOptimization|DODownloadMode|0|dword|1|d
+
+T|opt-disable-memory-compression|optimize|Disable memory compression|Stops the compressed memory store from consuming CPU.|medium|0|R
+A|ps|Disable-MMAgent -mc -ErrorAction SilentlyContinue
+
+T|opt-disable-ntfs-last-access|optimize|Disable NTFS last access updates|Removes a write on every file read.|low|1|R
+A|cmd|fsutil behavior set disablelastaccess 1
+
+T|opt-disable-8dot3|optimize|Disable 8.3 short names|Stops NTFS generating legacy short file names.|medium|0|R
+A|cmd|fsutil 8dot3name set 1
+
+T|opt-disable-reserved-storage|optimize|Disable reserved storage|Frees the space Windows reserves for updates.|medium|0|
+A|cmd|DISM /Online /Set-ReservedStorageState /State:Disabled
+
+T|opt-disable-automatic-maintenance|optimize|Disable automatic maintenance|Stops scheduled defrag and maintenance at idle.|medium|0|
+A|reg|HKLM|SOFTWARE\Microsoft\Windows NT\CurrentVersion\Schedule\Maintenance|MaintenanceDisabled|1|dword|0|d
+
+T|opt-disable-defrag-schedule|optimize|Disable scheduled defrag|Stops the weekly drive optimisation task.|medium|0|
+A|ps|Disable-ScheduledTask -TaskPath '\Microsoft\Windows\Defrag\' -TaskName 'ScheduledDefrag' -ErrorAction SilentlyContinue | Out-Null
+
+T|opt-disable-windows-tips|optimize|Disable Windows tips|Stops tips and "did you know" popups.|low|1|
+A|reg|HKCU|SOFTWARE\Microsoft\Windows\CurrentVersion\ContentDeliveryManager|SoftLandingEnabled|0|dword|1|d
+
+T|opt-disable-program-compat-assistant|optimize|Disable Program Compatibility Assistant|Stops the compatibility checker running on app launch.|low|1|
+A|svc|PcaSvc|Disabled|stop
+
+T|opt-disable-windows-insider|optimize|Disable Insider service|Stops the Windows Insider Service.|low|1|
+A|svc|wisvc|Disabled|stop
+
+T|opt-disable-maps-broker|optimize|Disable Maps Broker|Stops the offline maps background service.|low|1|
+A|svc|MapsBroker|Disabled|stop
+
+T|opt-disable-fax|optimize|Disable Fax|Stops the Fax service.|low|1|
+A|svc|Fax|Disabled|stop
+
+T|opt-disable-retail-demo|optimize|Disable Retail Demo|Stops the retail demonstration service.|low|1|
+A|svc|RetailDemo|Disabled|stop
+
+T|opt-disable-wallet|optimize|Disable Wallet|Stops the Wallet service.|low|1|
+A|svc|WalletService|Disabled|stop
+
+T|opt-disable-phone-service|optimize|Disable Phone Service|Stops the telephony phone service.|low|1|
+A|svc|PhoneSvc|Disabled|stop
+
+T|opt-disable-work-folders|optimize|Disable Work Folders|Stops the enterprise work folders client.|low|1|
+A|svc|WorkFolders|Disabled|stop
+
+T|opt-disable-natural-auth|optimize|Disable Natural Authentication|Stops the presence-based auth service.|low|1|
+A|svc|NaturalAuthentication|Disabled|stop
+
+T|opt-disable-messaging-service|optimize|Disable Messaging Service|Stops the SMS and messaging router.|low|1|
+A|svc|MessagingService|Disabled|stop
+
+T|opt-disable-remote-registry|optimize|Disable Remote Registry|Closes remote registry access.|low|1|
+A|svc|RemoteRegistry|Disabled|stop
+
+T|opt-disable-print-spooler|optimize|Disable Print Spooler|Removes a common attack surface if you never print.|high|0|
+A|svc|Spooler|Disabled|stop
+
+T|opt-disable-xbox-services|optimize|Disable Xbox services|Stops the Xbox Live auth, save and network services.|low|1|
+A|svc|XblAuthManager|Disabled|stop
+A|svc|XblGameSave|Disabled|stop
+A|svc|XboxNetApiSvc|Disabled|stop
+A|svc|XboxGipSvc|Disabled|stop
+
+T|opt-disable-tablet-input|optimize|Disable Tablet Input service|Stops pen and touch input service on non-touch hardware.|medium|0|
+A|svc|TabletInputService|Disabled|stop
+
+T|opt-disable-touch-keyboard|optimize|Disable Touch Keyboard service|Stops the touch keyboard and handwriting panel service.|medium|0|
+A|svc|TouchKeyboardAndHandwritingPanelService|Disabled|stop
+
+T|opt-disable-sensor-service|optimize|Disable Sensor Service|Stops the sensor monitoring service.|medium|0|
+A|svc|SensorService|Disabled|stop
+
+T|opt-disable-sensor-data|optimize|Disable Sensor Data Service|Stops sensor data collection.|medium|0|
+A|svc|SensorDataService|Disabled|stop
+
+T|opt-disable-geolocation|optimize|Disable Geolocation service|Stops the geolocation service.|low|1|
+A|svc|lfsvc|Disabled|stop
+
+T|opt-disable-diagnostic-policy|optimize|Disable Diagnostic Policy service|Stops problem detection and troubleshooting.|medium|0|
+A|svc|DPS|Disabled|stop
+
+T|opt-disable-diagnostic-tracking|optimize|Disable Diagnostic Tracking|Stops the deprecated tracking service if present.|low|1|
+A|svc|diagsvc|Disabled|stop
+
+T|opt-disable-windows-error-reporting-svc|optimize|Disable Error Reporting service|Stops crash report generation.|low|1|
+A|svc|WerSvc|Disabled|stop
+
+T|opt-disable-connected-devices|optimize|Disable Connected Devices Platform|Stops cross-device messaging service.|low|1|
+A|svc|CDPSvc|Manual|keep
+
+T|opt-disable-all-joyn|optimize|Disable AllJoyn Router|Stops the IoT discovery router.|low|1|
+A|svc|AJRouter|Disabled|stop
+
+T|opt-disable-encrypting-file-system|optimize|Disable EFS service|Stops the legacy file encryption service.|low|0|
+A|svc|EFS|Manual|keep
+
+# ------------------------------------------------------------------- gaming
+
+T|gaming-disable-game-dvr|gaming|Disable Game DVR|Stops background game recording and its overhead.|low|1|
+A|reg|HKCU|System\GameConfigStore|GameDVR_Enabled|0|dword|1|d
+A|reg|HKCU|SOFTWARE\Microsoft\Windows\CurrentVersion\GameDVR|AppCaptureEnabled|0|dword|1|d
+A|reg|HKLM|SOFTWARE\Policies\Microsoft\Windows\GameDVR|AllowGameDVR|0|dword|1|d
+
+T|gaming-enable-game-mode|gaming|Enable Game Mode|Prioritises the foreground game's CPU and GPU scheduling.|low|1|
+A|reg|HKCU|SOFTWARE\Microsoft\GameBar|AllowAutoGameMode|1|dword|0|d
+A|reg|HKCU|SOFTWARE\Microsoft\GameBar|AutoGameModeEnabled|1|dword|0|d
+
+T|gaming-disable-game-bar|gaming|Disable Game Bar|Removes the Xbox overlay and its hotkey hook.|low|1|
+A|reg|HKCU|SOFTWARE\Microsoft\Windows\CurrentVersion\GameDVR|AppCaptureEnabled|0|dword|1|d
+A|reg|HKCU|System\GameConfigStore|GameDVR_Enabled|0|dword|1|d
+A|reg|HKCU|SOFTWARE\Microsoft\GameBar|UseNexusForGameBarEnabled|0|dword|1|d
+A|reg|HKCU|SOFTWARE\Microsoft\GameBar|ShowStartupPanel|0|dword|1|d
+
+T|gaming-gpu-scheduling|gaming|Enable hardware GPU scheduling|Lets the GPU manage its own memory and frame queues.|medium|1|R
+A|reg|HKLM|SYSTEM\CurrentControlSet\Control\GraphicsDrivers|HwSchMode|2|dword|1|d
+
+T|gaming-disable-fullscreen-optimizations|gaming|Disable fullscreen optimizations|Forces true exclusive fullscreen for games.|low|1|
+A|reg|HKCU|System\GameConfigStore|GameDVR_FSEBehaviorMode|2|dword|0|d
+A|reg|HKCU|System\GameConfigStore|GameDVR_HonorUserFSEBehaviorMode|1|dword|0|d
+A|reg|HKCU|System\GameConfigStore|GameDVR_DXGIHonorFSEWindowsCompatible|1|dword|0|d
+A|reg|HKCU|System\GameConfigStore|GameDVR_EFSEFeatureFlags|0|dword|11|d
+
+T|gaming-system-responsiveness|gaming|MMCSS full responsiveness|Gives multimedia and games 100 percent CPU scheduling share.|low|1|
+A|reg|HKLM|SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile|SystemResponsiveness|0|dword|20|d
+
+T|gaming-network-throttling|gaming|Disable network throttling|Stops MMCSS limiting network packets during multimedia playback.|low|1|
+A|reg|HKLM|SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile|NetworkThrottlingIndex|-1|dword|10|d
+
+T|gaming-win32-priority|gaming|Prioritise foreground programs|Sets Win32PrioritySeparation to favour the active game.|low|1|R
+A|reg|HKLM|SYSTEM\CurrentControlSet\Control\PriorityControl|Win32PrioritySeparation|38|dword|2|d
+
+T|gaming-mmcss-games|gaming|MMCSS games profile|Raises the games task priority, GPU and IO scheduling.|low|1|
+A|reg|HKLM|SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile\Tasks\Games|GPU Priority|8|dword|8|d
+A|reg|HKLM|SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile\Tasks\Games|Priority|6|dword|2|d
+A|reg|HKLM|SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile\Tasks\Games|Scheduling Category|High|string|Medium|d
+A|reg|HKLM|SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile\Tasks\Games|SFIO Priority|High|string|Normal|d
+
+T|gaming-disable-mouse-acceleration|gaming|Disable mouse acceleration|Removes pointer smoothing for raw aim.|low|1|
+A|reg|HKCU|Control Panel\Mouse|MouseSpeed|0|string|1|d
+A|reg|HKCU|Control Panel\Mouse|MouseThreshold1|0|string|6|d
+A|reg|HKCU|Control Panel\Mouse|MouseThreshold2|0|string|10|d
+
+T|gaming-disable-dynamic-tick|gaming|Disable dynamic tick|Forces a constant system timer instead of tick coalescing.|medium|0|R
+A|cmd|bcdedit /set disabledynamictick yes
+
+T|gaming-remove-platform-clock|gaming|Remove platform clock override|Lets Windows pick the best timer source for the CPU.|medium|0|R
+A|cmd|bcdedit /deletevalue useplatformclock
+
+T|gaming-disable-hpet|gaming|Force HPET off|Removes the legacy HPET timer from the boot path.|medium|0|R
+A|cmd|bcdedit /set useplatformtick yes
+
+T|gaming-timer-resolution|gaming|Request 0.5 ms timer resolution|Keeps the system timer at its highest resolution.|medium|0|
+A|ps|Add-Type -Name T -Namespace W -MemberDefinition '[DllImport("ntdll.dll")] public static extern int NtSetTimerResolution(int r, bool set, out int cur); [DllImport("ntdll.dll")] public static extern int NtQueryTimerResolution(out int min, out int max, out int cur);'; $c=0; [W.T]::NtSetTimerResolution(5000,$true,[ref]$c) | Out-Null
+
+T|gaming-directx-high-perf|gaming|Prefer maximum GPU performance|Registers games for the high performance GPU on hybrid systems.|low|1|
+A|ps|$p='HKCU:\SOFTWARE\Microsoft\DirectX\UserGpuPreferences'; if(-not(Test-Path $p)){New-Item $p -Force|Out-Null}; New-ItemProperty $p -Name 'DirectXUserGlobalSettings' -Value 'VRROptimizeEnable=0;SwapEffectUpgradeEnable=1;' -PropertyType String -Force|Out-Null
+
+T|gaming-disable-mpo|gaming|Disable Multi-Plane Overlay|Fixes flicker and stutter on some displays and capture cards.|medium|0|R
+A|reg|HKLM|SOFTWARE\Microsoft\Windows\Dwm|OverlayTestMode|5|dword|0|d
+
+# ------------------------------------------------------------------ network
+
+T|net-disable-nagle|network|Disable Nagle algorithm|Sends small packets immediately for lower latency.|medium|0|
+A|reg|HKLM|SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Interfaces|TcpAckFrequency|1|dword|2|d
+A|reg|HKLM|SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Interfaces|TCPNoDelay|1|dword|0|d
+
+T|net-disable-ipv6|network|Disable IPv6|Turns off the IPv6 stack.|medium|1|R
+A|reg|HKLM|SYSTEM\CurrentControlSet\Services\Tcpip6\Parameters|DisabledComponents|255|dword|0|d
+
+T|net-disable-llmnr|network|Disable LLMNR|Closes a classic credential relay vector.|medium|1|
+A|reg|HKLM|SOFTWARE\Policies\Microsoft\Windows NT\DNSClient|EnableMulticast|0|dword|1|d
+
+T|net-disable-smbs1|network|Disable SMBv1|Removes the legacy SMB1 server and client.|medium|1|R
+A|reg|HKLM|SYSTEM\CurrentControlSet\Services\LanmanServer\Parameters|SMB1|0|dword|1|d
+A|cmd|DISM /Online /Disable-Feature /FeatureName:SMB1Protocol /NoRestart
+
+T|net-disable-smb-guest|network|Disable SMB guest access|Blocks unauthenticated SMB shares.|low|1|
+A|reg|HKLM|SYSTEM\CurrentControlSet\Services\LanmanWorkstation\Parameters|AllowInsecureGuestAuth|0|dword|1|d
+
+T|net-disable-qos-reserve|network|Disable QoS bandwidth reserve|Frees the 20 percent bandwidth Windows reserves.|low|1|
+A|reg|HKLM|SOFTWARE\Policies\Microsoft\Windows\Psched|NonBestEffortLimit|0|dword|80|d
+
+T|net-disable-wpad|network|Disable WPAD|Stops proxy auto-discovery being probed.|low|1|
+A|reg|HKLM|SOFTWARE\Microsoft\Windows\CurrentVersion\Internet Settings\Wpad|WpadOverride|1|dword|0|d
+
+T|net-tcp-autotuning|network|Set TCP autotuning to normal|Uses the standard receive window scaling.|low|1|
+A|cmd|netsh int tcp set global autotuninglevel=normal
+
+T|net-enable-rss|network|Enable receive side scaling|Spreads network interrupts across cores.|low|1|
+A|cmd|netsh int tcp set global rss=enabled
+
+T|net-disable-teredo|network|Disable Teredo|Stops the IPv6 transition tunnel.|low|1|
+A|cmd|netsh interface teredo set state disabled
+
+T|net-dns-cloudflare|network|Use Cloudflare DNS|Sets 1.1.1.1 and 1.0.0.1 on active adapters.|medium|0|
+A|ps|Get-NetAdapter | Where-Object Status -eq 'Up' | ForEach-Object { Set-DnsClientServerAddress -InterfaceIndex $_.ifIndex -ServerAddresses '1.1.1.1','1.0.0.1' }
+
+T|net-dns-google|network|Use Google DNS|Sets 8.8.8.8 and 8.8.4.4 on active adapters.|medium|0|
+A|ps|Get-NetAdapter | Where-Object Status -eq 'Up' | ForEach-Object { Set-DnsClientServerAddress -InterfaceIndex $_.ifIndex -ServerAddresses '8.8.8.8','8.8.4.4' }
+
+T|net-dns-dhcp|network|Restore automatic DNS|Returns DNS to DHCP on active adapters.|low|1|
+A|ps|Get-NetAdapter | Where-Object Status -eq 'Up' | ForEach-Object { Set-DnsClientServerAddress -InterfaceIndex $_.ifIndex -ResetServerAddresses }
+
+T|net-disable-netbios|network|Disable NetBIOS over TCP|Stops the legacy name service.|medium|1|
+A|ps|$k='HKLM:\SYSTEM\CurrentControlSet\Services\NetBT\Parameters\Interfaces'; Get-ChildItem $k | ForEach-Object { Set-ItemProperty $_.PSPath -Name NetbiosOptions -Value 2 }
+
+T|net-default-ttl|network|Set default TTL to 64|Normalises the IPv4 time-to-live.|low|0|R
+A|reg|HKLM|SYSTEM\CurrentControlSet\Services\Tcpip\Parameters|DefaultTTL|64|dword|128|d
