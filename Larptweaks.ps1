@@ -30,6 +30,11 @@ $script:StatePath  = Join-Path $script:DataDir 'state.json'
 $script:BackupDir  = Join-Path $script:DataDir 'backups'
 $script:LogPath    = Join-Path $script:DataDir 'larptweaks.log'
 $script:UiPath     = Join-Path $script:Root 'ui\index.html'
+if (-not (Test-Path $script:UiPath)) {
+    # installs built before 1.0.1 shipped the UI flat next to the engine
+    $flatUi = Join-Path $script:Root 'index.html'
+    if (Test-Path $flatUi) { $script:UiPath = $flatUi }
+}
 $script:StatusCache = $null
 $script:StatusAt = [datetime]::MinValue
 $script:QuitRequested = $false
@@ -795,7 +800,9 @@ function Send-File {
     $Context.Response.ContentType = if ($script:MimeMap[$ext]) { $script:MimeMap[$ext] } else { 'application/octet-stream' }
     $Context.Response.Headers['Cache-Control'] = 'no-store'
     $Context.Response.ContentLength64 = $bytes.Length
-    $Context.Response.OutputStream.Write($bytes, 0, $bytes.Length)
+    if ($Context.Request.HttpMethod -ne 'HEAD') {
+        $Context.Response.OutputStream.Write($bytes, 0, $bytes.Length)
+    }
     $Context.Response.OutputStream.Close()
 }
 

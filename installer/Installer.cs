@@ -296,7 +296,7 @@ namespace Larptweaks.Setup
     {
         public const string UninstallKey = @"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\larptweaks";
         public const string Product = "larptweaks";
-        public const string Version = "1.0.0";
+        public const string Version = "1.0.1";
 
         public static string DefaultDir()
         {
@@ -577,6 +577,20 @@ namespace Larptweaks.Setup
                             last = percent;
                             report(percent, "Installing larptweaks...");
                         }
+                    }
+                }
+
+                // 1.0.0 shipped the UI flat next to the engine; drop those copies
+                if (File.Exists(Path.Combine(dir, "ui", "index.html")))
+                {
+                    foreach (var stale in new[] { "index.html", "logo.png", "logo-sm.png", "wallpaper-preview.jpg" })
+                    {
+                        try
+                        {
+                            string path = Path.Combine(dir, stale);
+                            if (File.Exists(path)) File.Delete(path);
+                        }
+                        catch { }
                     }
                 }
             }
@@ -1264,5 +1278,6 @@ namespace Larptweaks.Setup
     }
 #endif
 }
+
 
 

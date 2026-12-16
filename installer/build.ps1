@@ -33,7 +33,11 @@ $files = @(
 foreach ($f in $files) {
     $src = Join-Path $App $f
     if (-not (Test-Path $src)) { throw "payload source missing: $f" }
-    Copy-Item $src (Join-Path $Payload (Split-Path $f -Leaf))
+    $dstRel = if ($f -like 'ui\*') { $f } else { Split-Path $f -Leaf }
+    $dst = Join-Path $Payload $dstRel
+    $dstDir = Split-Path $dst -Parent
+    if (-not (Test-Path $dstDir)) { New-Item -ItemType Directory -Force -Path $dstDir | Out-Null }
+    Copy-Item $src $dst
 }
 
 New-Item -ItemType Directory -Force -Path (Join-Path $Payload 'data') | Out-Null
